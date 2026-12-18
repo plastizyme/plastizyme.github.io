@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>High School Challenge | Plastizyme</title>
+    <meta name="description" content="In Plastizyme’s six-week High School Challenge, students choose an enzyme design with PhD-level guidance and receive real data from an independent lab.">
+    <link rel="icon" type="image/png" href="../favicon.png">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&amp;family=Montserrat:wght@400;700&amp;display=swap">
+    <style>
+        :root {
+            --navy: #2c3e50;
+            --teal: #11666a;
+            --mist: #e2f1ef;
+            --line: #b7d5d5;
+            --space: min(4vw, 3.5rem);
+            --gutter: max(5.25vw, (100vw - 75rem) / 2);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            color: var(--navy);
+            font: 1.125rem/1.5 'Roboto', Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1, h2 { margin: 0; font-family: 'Montserrat', Arial, sans-serif; line-height: 1.2; }
+        p { margin: 0; text-wrap: pretty; }
+        a { color: inherit; text-underline-offset: .22em; }
+        a:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+
+        header, nav, footer { display: flex; align-items: center; }
+        header, footer {
+            justify-content: space-between;
+            padding-inline: var(--gutter);
+            background: var(--navy);
+            color: white;
+        }
+
+        header img { display: block; width: 150px; height: auto; }
+        nav { gap: clamp(1.5rem, 6vw, 5rem); }
+        nav a { text-decoration: none; padding-block: 1.5rem; }
+        nav a:hover { text-decoration: underline; }
+        nav [aria-current] { font-weight: bold; box-shadow: inset 0 -4px #b9e6e3; }
+        nav a:focus-visible { outline-offset: -2px; }
+
+        .intro {
+            display: grid;
+            grid-template-columns: min(62%, 50% + 10rem) 1fr;
+            background: #f3f5f6;
+        }
+
+        .overview {
+            position: relative;
+            overflow: hidden;
+            padding: clamp(2.5rem, 4vw, 4rem) var(--space) clamp(2.5rem, 4vw, 4rem) var(--gutter);
+        }
+
+        /* Echo the rings of the wordmark at the edge of the introduction. */
+        .overview::before {
+            content: "";
+            position: absolute;
+            inset: -10rem -22rem auto auto;
+            width: 25rem;
+            height: 25rem;
+            border-radius: 50%;
+            background: repeating-radial-gradient(closest-side, transparent 0 7px, #d5e5e6 7px 8px);
+            pointer-events: none;
+        }
+
+        .label {
+            color: var(--teal);
+            font-weight: bold;
+            font-size: .875rem;
+            letter-spacing: .13em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 1.25rem 0;
+            font-size: clamp(2rem, 3.55vw, 3rem);
+            text-wrap: balance;
+        }
+
+        h1 span { color: var(--teal); }
+        .overview p:not(.label) { max-width: 59ch; font-size: 1.15rem; }
+        .overview strong { display: block; margin-top: .8rem; color: var(--teal); }
+
+        .inquiries {
+            background: var(--mist);
+            padding: 2.5rem var(--gutter) 2.5rem var(--space);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .inquiries h2 { margin: .65rem 0 .75rem; font-size: clamp(1.6rem, 2.45vw, 2.1rem); }
+        .inquiries a { font-weight: bold; text-align: center; width: 100%; }
+        .inquiries .button {
+            background: var(--teal);
+            color: white;
+            padding: 1rem .5rem;
+            margin: 1.5rem 0 .8rem;
+            text-decoration: none;
+        }
+
+        .button:hover { background: #0a5155; }
+        .button:focus-visible { outline-color: var(--navy); }
+        .email { color: var(--teal); }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--space);
+            margin: 0;
+            padding: clamp(2rem, 4vw, 4rem) var(--gutter);
+            list-style: none;
+        }
+
+        .steps li { position: relative; }
+        .steps span {
+            display: grid;
+            place-items: center;
+            width: 2.75rem;
+            height: 2.75rem;
+            border: 1.5px solid;
+            border-radius: 50%;
+            color: var(--teal);
+            font: bold 1rem 'Montserrat', Arial, sans-serif;
+        }
+
+        .steps li:not(:last-child)::after {
+            content: "";
+            position: absolute;
+            top: 1.375rem;
+            left: 3rem;
+            right: calc(.25rem - var(--space));
+            border-top: 2px solid var(--line);
+        }
+
+        .steps h2 { font-size: clamp(1.2rem, 1.65vw, 1.4rem); margin: 1.2rem 0 .75rem; }
+        .steps p { font-size: 1.0625rem; }
+
+        .about {
+            margin-inline: var(--gutter);
+            padding: 1.75rem 0 2rem;
+            border-top: 1px solid var(--line);
+            display: flex;
+            gap: 2rem;
+        }
+
+        .about strong, .about a { color: var(--teal); }
+        .about strong { flex-shrink: 0; }
+        footer { margin-top: auto; padding-block: 1.25rem; font-size: 1rem; }
+
+        @media (max-width: 60rem) {
+            .intro { grid-template-columns: 1fr; }
+            .overview, .inquiries { padding: 2rem var(--gutter); }
+            h1 { font-size: clamp(1.9rem, 6.25vw, 2.75rem); max-width: 24ch; }
+            .inquiries a { max-width: 24rem; }
+            .steps { grid-template-columns: 1fr; gap: 2rem; }
+            .steps li { padding-left: 4rem; }
+            .steps span { position: absolute; left: 0; }
+            .steps li:not(:last-child)::after {
+                inset: 3rem auto -1.75rem 1.375rem;
+                border-top: 0;
+                border-left: 2px solid var(--line);
+            }
+
+            .steps h2 { margin: .6rem 0; }
+            .about { flex-direction: column; gap: .5rem; }
+        }
+
+        @media (max-width: 42rem) {
+            body, .overview p:not(.label), .steps p { font-size: 1rem; }
+            header img { width: min(36vw, 135px); }
+            nav a { font-size: .95rem; padding-block: 1.15rem; }
+            nav [aria-current], .overview::before { display: none; }
+            .label { font-size: .75rem; letter-spacing: .095em; }
+            h1 { margin-block: 1rem; text-wrap: wrap; }
+            .overview strong { font-size: .95rem; text-wrap: balance; }
+            .inquiries .button { margin-top: 1.2rem; }
+            footer { flex-wrap: wrap; gap: .5rem; font-size: .875rem; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="../"><img src="../logo-2.png" width="368" height="116" alt="Plastizyme home"></a>
+        <nav aria-label="Main">
+            <a href="../">Industrial recycling</a>
+            <a href="./" aria-current="page">High School Challenge</a>
+        </nav>
+    </header>
+
+    <main>
+        <div class="intro">
+            <div class="overview">
+                <p class="label">Plastizyme High School Challenge</p>
+                <h1>Will the lab results match <span>your teen’s prediction?</span></h1>
+                <p>Your teen explores how enzymes break down PET, the plastic in many drink bottles. They choose one enzyme design and receive real data from an independent lab test.</p>
+                <strong>Six-week individual pilot with PhD-level guidance</strong>
+            </div>
+
+            <section class="inquiries">
+                <p class="label">For parents and guardians</p>
+                <h2>Rolling admissions</h2>
+                <p>Email us about tuition, the weekly time commitment or when to expect lab results.</p>
+                <a class="button" href="mailto:hello@plastizyme.com?subject=Individual%20research%20pilot&amp;body=Hello%20Plastizyme%2C%0D%0A%0D%0AWhen%20is%20the%20next%20start%20date%20for%20the%20High%20School%20Challenge%3F">Ask about the next start date</a>
+                <a class="email" href="mailto:hello@plastizyme.com?subject=Individual%20research%20pilot">hello@plastizyme.com</a>
+            </section>
+        </div>
+
+        <ol class="steps" aria-label="How the Challenge works">
+            <li>
+                <span aria-hidden="true">01</span>
+                <h2>Your teen predicts</h2>
+                <p>Your teen picks one design and predicts how well the enzyme will break down PET.</p>
+            </li>
+            <li>
+                <span aria-hidden="true">02</span>
+                <h2>A lab tests the design</h2>
+                <p>An independent lab tests the chosen design on PET and sends your teen the measurements.</p>
+            </li>
+            <li>
+                <span aria-hidden="true">03</span>
+                <h2>Your teen explains</h2>
+                <p>Your teen compares the results with their prediction. What matched? What would they try next?</p>
+            </li>
+        </ol>
+
+        <p class="about">
+            <strong>About Plastizyme</strong>
+            <span>We develop enzymes for plastic recycling. <a href="../#about">Explore our industrial work</a>.</span>
+        </p>
+    </main>
+
+    <footer>
+        <span>&copy; 2026 Plastizyme</span>
+        <a href="../">Plastizyme home</a>
+    </footer>
+</body>
+</html>

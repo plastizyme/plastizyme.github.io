@@ -50,8 +50,8 @@
             cursor: pointer;
         }
 
-        .menu-toggle:focus {
-            outline: none;
+        .menu-toggle:focus-visible {
+            outline: 2px solid currentColor;
         }
 
         .main-nav {
@@ -299,7 +299,7 @@
         }
 
         .footer-nav ul li {
-            display: inline;
+            display: inline-block;
             margin: 0 10px;
         }
 
@@ -326,7 +326,7 @@
         }
 
         /* Mobile Styles */
-        @media (max-width: 768px) {
+        @media (max-width: 960px) {
             .menu-toggle {
                 display: block;
             }
@@ -335,7 +335,9 @@
                 display: none;
                 width: 100%;
                 position: absolute;
-                top: 60px;
+                top: 100%;
+                max-height: calc(100dvh - 100%);
+                overflow-y: auto;
                 left: 0;
                 background: #2c3e50;
                 flex-direction: column;
@@ -429,12 +431,13 @@
         <div class="logo-container">
             <img src="logo-2.png" alt="Plastizyme Logo" class="logo">
         </div>
-        <button class="menu-toggle" aria-label="Toggle navigation">&#9776;</button>
-        <nav class="main-nav">
+        <button class="menu-toggle" aria-label="Toggle navigation" aria-controls="main-menu" aria-expanded="false">&#9776;</button>
+        <nav class="main-nav" id="main-menu">
             <ul>
                 <li><a href="#about">About</a></li>
                 <li><a href="#PETase">PETase</a></li>
                 <li><a href="#product">Product</a></li>
+                <li><a href="challenge/">High School Challenge</a></li>
                 <li><a href="#Kickstarter" class="Kickstarter-btn">Kickstarter</a></li>
                 <li><a href="mailto:hello@plastizyme.com?subject=Inquiry&body=Hello,%20I%20would%20like%20to%20learn%20more%20about%20Plastizyme.">
     Contact
@@ -546,6 +549,7 @@ Join us in advancing <strong>plastic-degrading enzyme technology</strong> by sup
                 <li><a href="#about">About</a></li>
                 <li><a href="#PETase">PETase</a></li>
                 <li><a href="#product">Product</a></li>
+                <li><a href="challenge/">High School Challenge</a></li>
                 <li><a href="#Kickstarter">Kickstarter</a></li>
                 <li><a href="mailto:hello@plastizyme.com?subject=Inquiry&body=Hello,%20I%20would%20like%20to%20learn%20more%20about%20Plastizyme.">
     Contact
@@ -570,9 +574,25 @@ Join us in advancing <strong>plastic-degrading enzyme technology</strong> by sup
 </div>
 
 <script>
-    document.querySelector('.menu-toggle').addEventListener('click', function() {
-        var nav = document.querySelector('.main-nav');
-        nav.classList.toggle('active');
+    const menuButton = document.querySelector('.menu-toggle');
+    const mainMenu = document.getElementById('main-menu');
+
+    function setMenuOpen(open) {
+        mainMenu.classList.toggle('active', open);
+        menuButton.setAttribute('aria-expanded', open);
+    }
+
+    menuButton.addEventListener('click', function() {
+        setMenuOpen(!mainMenu.classList.contains('active'));
+    });
+    mainMenu.addEventListener('click', function(event) {
+        if (event.target.closest('a')) setMenuOpen(false);
+    });
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape' && mainMenu.classList.contains('active')) {
+            setMenuOpen(false);
+            menuButton.focus();
+        }
     });
 
     document.getElementById('learn-more-btn').addEventListener('click', function(e) {
