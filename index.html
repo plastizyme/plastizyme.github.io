@@ -3,15 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Plastizyme | PETase and PET recycling research</title>
-    <meta name="description" content="Learn how PETase cuts the long chains in PET, explore Plastizyme’s early-stage recycling research and find the High School Challenge.">
+    <title>Plastizyme | Enzymatic PET recycling</title>
+    <meta name="description" content="We design enzymes to break down PET plastic more efficiently. Explore how PETase works and how the material and reaction conditions affect its performance.">
     <link rel="canonical" href="https://plastizyme.com/">
     <meta name="theme-color" content="#043477">
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="preload" href="/assets/barlow-medium.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/assets/plastizyme.css">
+    <link rel="stylesheet" href="/assets/plastizyme.css?v=sequence-2">
     <script defer src="/assets/plastizyme.js"></script>
-    <script defer src="/assets/petase.js"></script>
+    <script defer src="/assets/petase.js?v=sequence-2"></script>
     <script defer src="/assets/updates.js"></script>
     <script defer src="https://cloud.umami.is/script.js" data-website-id="4d47269d-daba-4d2b-aafe-815d96da0fb3"></script>
     <noscript>
@@ -40,8 +40,8 @@
 </header>
 <div class="p-plate" id="main" tabindex="-1">
  <div class="p-type">
-  <h1 id="p-hero-title">PET recycling<br>research</h1>
-  <p class="p-deck">We study enzymes that break down PET in used bottles and trays.</p>
+  <h1 id="p-hero-title">Enzymatic<br>PET recycling</h1>
+  <p class="p-deck">We design enzymes to break&nbsp;down PET plastic more efficiently.</p>
   <div class="p-tools" hidden>
    <button type="button" class="motion-control cursor-interaction">Pause</button>
    <span class="guide">Drag to rotate</span>
@@ -58,7 +58,7 @@
   </button>
   <span class="p-visually-hidden" aria-live="polite" id="p-place"></span>
   <span class="p-visually-hidden" id="gl-help">Drag horizontally to rotate the protein or use the arrow keys. Press Home to restore the view.</span>
-  <label class="strip" hidden><canvas class="band" aria-hidden="true"></canvas><input class="trace" type="range" min="0" max="238" step="1" value="88" aria-label="Move the gap in the sequence. White shows its location on the folded protein."></label>
+  <label class="strip" hidden><canvas class="band" aria-hidden="true"></canvas><input class="trace" type="range" min="1" max="265" step="1" value="102" aria-label="Select an amino acid in the displayed PETase sequence"></label>
  </div>
 </div>
 </div>
@@ -71,21 +71,21 @@
    <button type="button" data-look="model" class="cursor-interaction" aria-pressed="false">How we use AI</button>
   </div>
   <section class="answer">
-   <h2 class="question">Can PETase work faster?</h2>
-   <p class="answer-copy">Protein language models help us choose which enzyme designs to test. A lab can measure how fast each one breaks down PET.</p>
+   <h2 class="question">Enzyme performance</h2>
+   <p class="answer-copy">How quickly PETase breaks down PET depends on the structure of the plastic and the reaction conditions.</p>
   </section>
   <div class="p-sheet">
    <button type="button" class="p-toggle cursor-interaction" aria-expanded="false" aria-controls="p-work"><span>For recyclers</span><span class="p-sign" aria-hidden="true"></span></button>
    <div class="p-panel" id="p-work" hidden>
-    <div><h3>Packaging</h3><p>A drink bottle and a produce tray can both be PET. Would the same enzyme work equally well on each?</p></div>
-    <div><h3>At the plant</h3><p>Our research is at an early stage. We’re interested in how much material a recycler could recover, how pure it would be and what recovery would cost.</p></div>
+    <div><h3>PET substrate</h3><p>PETase works at the surface of the plastic. How tightly the polymer chains are packed affects which bonds the enzyme can reach.</p></div>
+    <div><h3>Reaction conditions</h3><p>Temperature and pH affect both the rate of PET breakdown and how long the enzyme stays active.</p></div>
    </div>
   </div>
   <div class="p-sheet">
    <button type="button" class="p-toggle cursor-interaction" aria-expanded="false" aria-controls="p-study"><span>About the science</span><span class="p-sign" aria-hidden="true"></span></button>
    <div class="p-panel" id="p-study" hidden>
-    <div><h3>The enzyme and the plastic</h3><p>PET is short for polyethylene terephthalate. PETase can split the ester bonds that link its repeating units.</p><p>The ribbon follows a published crystal structure of PETase. The PET chain and its motion illustrate one cut. The timing is for display only.</p><p class="p-note">Austin et al., <cite>PNAS</cite> (2018), <a href="https://www.rcsb.org/structure/6EQE">PDB 6EQE</a>.<br>Joo et al., <cite>Nature Communications</cite> (2018).<br><a href="https://doi.org/10.1126/science.aad6359">Yoshida et al., <cite>Science</cite> (2016)</a>.</p><p class="p-note"><a href="https://www.youtube.com/watch?v=nWfBvRm4640">Watch PHL7 break down PET</a>. This Leipzig University demonstration uses a different enzyme. Plastizyme has no affiliation with the researchers.</p></div>
-    <div><h3>Reading a protein</h3><p>The strip represents the 265 amino acids in this structure. We hide a group of them to make the gap easy to see. The white ribbon marks that same stretch on the known structure. No model prediction is displayed.</p><p class="p-note">Rives et al., <cite>PNAS</cite> (2021), <a href="https://doi.org/10.1073/pnas.2016239118">10.1073/pnas.2016239118</a>.</p></div>
+    <div><h3>PET hydrolysis</h3><p>PETase uses water to break ester bonds in polyethylene terephthalate (PET). Chemists call this reaction hydrolysis.</p><p>The ribbon shows the crystal structure of PETase from <i>Ideonella sakaiensis</i>. The animation illustrates a single cut in a model PET chain.</p><p class="p-note">Austin et al., <cite>PNAS</cite> (2018), <a href="https://www.rcsb.org/structure/6EQE">PDB 6EQE</a>.<br><a href="https://doi.org/10.1038/s41467-018-02881-1">Joo et al., <cite>Nature Communications</cite> (2018)</a>.<br><a href="https://doi.org/10.1126/science.aad6359">Yoshida et al., <cite>Science</cite> (2016)</a>.</p><p class="p-note"><a href="https://www.youtube.com/watch?v=nWfBvRm4640">Watch PHL7 break down PET</a>. This Leipzig University demonstration uses a different enzyme. Plastizyme has no affiliation with the researchers.</p></div>
+    <div><h3>Sequence context</h3><p>A protein language model estimates how likely an amino acid is at a given position based on the rest of the sequence. A separate measurement of enzyme activity shows whether a change improves performance.</p><p>The dot marks the selected amino acid on the folded enzyme. The white ribbon traces its neighbors in the sequence.</p><p class="p-note"><a href="https://doi.org/10.1073/pnas.2016239118">Rives et al., <cite>PNAS</cite> (2021)</a>.<br><a href="https://doi.org/10.1038/s43588-026-01010-z">Hou et al., <cite>Nature Computational Science</cite> (2026)</a>.</p></div>
    </div>
   </div>
  </div>
@@ -94,7 +94,7 @@
 <div class="p-footer">
  <div>
   <h2 class="p-invite"><a href="mailto:hello@plastizyme.com?subject=Inquiry&amp;body=Hello,%20I%20would%20like%20to%20learn%20more%20about%20Plastizyme.">Discuss a PET recycling project</a></h2>
-  <p class="p-contact-note">Tell us what kind of packaging you have and what you need to learn before deciding on a pilot.</p>
+  <p class="p-contact-note">Tell us about your PET feedstock, operating conditions and performance targets.</p>
  </div>
  <div class="p-mail">
   <a class="p-address" href="mailto:hello@plastizyme.com?subject=Inquiry&amp;body=Hello,%20I%20would%20like%20to%20learn%20more%20about%20Plastizyme." dir="ltr">hello@plastizyme.com</a>
@@ -106,7 +106,7 @@
    <div>
     <nav aria-label="Project links">
       <span id="learn-more"><button type="button" id="learn-more-btn" aria-haspopup="dialog" aria-controls="popup">Get email updates</button></span>
-      <a id="Kickstarter" href="https://www.kickstarter.com/projects/plastizyme/help-us-build-a-diy-plastic-degrading-enzyme-kit-prototype" rel="noopener noreferrer">Kickstarter</a>
+      <a id="Kickstarter" href="https://www.kickstarter.com/projects/plastizyme/help-us-build-a-diy-plastic-degrading-enzyme-kit-prototype" rel="noopener noreferrer">DIY kit on Kickstarter</a>
     </nav>
     <span>4030 Wake Forest Road, Ste 349, Raleigh, NC 27609</span>
    </div>

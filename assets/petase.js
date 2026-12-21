@@ -666,12 +666,12 @@ const root=document.getElementById('plastizyme-inside'),$=s=>root.querySelector(
 const top=$('.p-top'),hero=$('.p-plate'),atlas=$('.atlas'),stage=$('.specimen'),lens=$('.lens'),ink=$('.ink'),draw=ink.getContext('2d'),band=$('.band'),strip=$('.strip'),range=$('.trace'),move=$('.motion-control'),reset=$('.center-control'),tip=$('.guide');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 let surf=$('.facet'),renderer=null,low=false,current='bottle',visible=true,active=false,timer=0,raf=0,last=0,sec=0,az=0,drag=null,block=0,smooth=null;
-const intro=$('.answer-copy').textContent;
+const intro=$('.answer-copy').textContent,heading=$('.question').textContent;
 const home={title:$('h1').innerHTML,body:$('.p-deck').textContent};
 const scenes={
  bottle:home,
- enzyme:{title:'One cut in<br>a PET chain',body:'PETase breaks a single bond in the plastic, leaving two shorter chains.'},
- model:{title:'How AI reads<br>a protein',body:'A protein language model can learn to predict missing amino acids.'}
+ enzyme:{title:'One cut in<br>a PET chain',body:'PETase breaks an ester bond, splitting one PET chain in two.',heading:'The active site',detail:'A short stretch of the PET chain fits into a groove on the surface of the enzyme. This brings an ester bond into the active site, where the reaction takes place.'},
+ model:{title:'How AI reads<br>a protein',body:'A protein language model learns patterns in amino acid sequences.',heading:'Enzyme design',detail:'We compare the amino acid at a given position with possible replacements. The model’s scores help us prioritize substitutions that may improve PETase activity.'}
 };
 function cpu(){
  const el=surf.cloneNode(false);surf.replaceWith(el);surf=el;low=true;renderer=createDrawing(el,shape,bin);
@@ -713,7 +713,7 @@ function world(a,b,azimuth,fraction){
  const goal=rot(spin,rz(-12),rx(-23),ry(142));
  const origin=mv(spin,[0,4.6,0]);
  const target=64*Math.max(1,1.03/b);
- const s={view:rx(0),frame:goal,center:[0,0,0],shift:sub(origin,mv(goal,ref)),fov:target,dist:121,atoms:[],rods:[],point:[0,0,0,0],time:0,zoom:0,tone:ease(.14,.92,fraction),light:(13+(+range.value))/264};
+ const s={view:rx(0),frame:goal,center:[0,0,0],shift:sub(origin,mv(goal,ref)),fov:target,dist:121,atoms:[],rods:[],point:[0,0,0,0],time:0,zoom:0,tone:ease(.14,.92,fraction),light:(Number(range.value)-1)/264};
  if(u<1){
    const base=movement(phase(from==='enzyme'?smooth.t:0),b);
    const v=rot(ry(from==='enzyme'?smooth.az:0),base.view);
@@ -744,8 +744,10 @@ function thread(s,w,h,d,f){
  const iw=Math.round(u*d),ih=Math.round(v*d);
  if(band.width!==iw||band.height!==ih){band.width=iw;band.height=ih}
  k.setTransform(d,0,0,d,0,0);k.clearRect(0,0,u,v);
- const lower=+range.value;
- range.setAttribute('aria-valuetext','Gap covers amino acids '+(lower+1)+' through '+(lower+27)+' of the 265 shown');
+ const position=Number(range.value);
+ // Positions refer to the displayed chain. The selector carries no prediction data.
+ const tickX = i => 8 + (u-16)*i/264;
+ range.setAttribute('aria-valuetext','Amino acid '+position+' of 265 in the displayed sequence');
  const mid=v*.49,lh=Math.min(v*.237,16),selected=s.light;
  const start=strip.offsetLeft,base=strip.offsetTop;
  const unfurl=ease(.32,.91,f),fade=ease(.67,.94,f),inkIn=ease(.72,1,f);
@@ -756,7 +758,7 @@ function thread(s,w,h,d,f){
    for(let i=0;i<265;i++){
      const t=i/264,p=s.aim(centerline(t));
      let k=ease(.21+t*.16,.78+t*.15,f);
-     let x=lerp(p[0]*w,d*(start+u*(i+.5)/265),k);
+     let x=lerp(p[0]*w,d*(start+tickX(i)),k);
      let y=lerp(p[1]*h,d*(base+mid),k);
      if(!i)draw.moveTo(x,y);else draw.lineTo(x,y)
    }
@@ -765,24 +767,20 @@ function thread(s,w,h,d,f){
  if(!fade)return;
  k.globalAlpha=fade;
  for(let i=0;i<265;i++){
-   const t=(i+.5)/265,m=i>=lower&&i<lower+27,major=i%10===0;
-   if(m)continue;
-   const width=Math.max(1,Math.min(4,Math.round(iw/265*.43)));
-   const high=lh*(major?.75:.51)*fade;
-   k.fillStyle=major?'#c8e6ff':'#91bae9';
-   k.fillRect(Math.round(iw*t-.5*width)/d,mid-high,width/d,high*2)
+   const offset=Math.abs(i-(position-1)),major=i%10===0;
+   const width=Math.max(1,Math.min(4,Math.round((u-16)*d/264*.46)));
+   const high=lh*(offset===0?1.16:offset<=13?.84:major?.69:.49)*fade;
+   k.fillStyle=offset<=13?'#ffffff':major?'#c8e6ff':'#91bae9';
+   k.fillRect(Math.round(tickX(i)*d-width/2)/d,mid-high,width/d,high*2)
  }
- const x=u*(13.5+lower)/265,half=u*13.5/265;
- k.globalAlpha=inkIn;k.strokeStyle='white';k.lineWidth=1.4;
- k.beginPath();
- const ext=half-1.2;
- k.moveTo(x-ext+4,mid-lh);k.lineTo(x-ext,mid-lh);k.lineTo(x-ext,mid+lh);k.lineTo(x-ext+4,mid+lh);
- k.moveTo(x+ext-4,mid-lh);k.lineTo(x+ext,mid-lh);k.lineTo(x+ext,mid+lh);k.lineTo(x+ext-4,mid+lh);
- k.stroke();
- k.font="500 "+Math.min(lh*1.64,23)+"px PZDrawing,Arial,sans-serif";k.fillStyle='#fff';k.textAlign='center';k.textBaseline='middle';k.fillText('?',x,mid);
- k.beginPath();k.moveTo(x-5,mid+lh+4);k.lineTo(x+5,mid+lh+4);k.stroke();
- k.fillStyle='white';k.beginPath();k.arc(x,mid+lh+4,3.2,0,PI*2);k.fill();
- const end=[(x+start)*d,(mid-lh-4+base)*d];
+ const x=tickX(position-1);
+ k.globalAlpha=inkIn;
+ // A fine rule connects one existing position to the corresponding point in the fold.
+ k.strokeStyle='#043477';k.lineWidth=4.2;
+ k.beginPath();k.moveTo(x,mid-lh-3);k.lineTo(x,mid+lh+4);k.stroke();
+ k.strokeStyle='#fff';k.lineWidth=1.75;k.stroke();
+ k.beginPath();k.arc(x,mid+lh+4,4.1,0,PI*2);k.fillStyle='#fff';k.fill();
+ const end=[(x+start)*d,(mid-lh-3+base)*d];
  const p=s.aim(centerline(selected)),from=[p[0]*w,p[1]*h];
  draw.save();draw.globalAlpha=.94*inkIn;draw.lineWidth=Math.max(d*.94,1);
  draw.shadowColor='#043477';draw.shadowBlur=d*2;
@@ -790,11 +788,11 @@ function thread(s,w,h,d,f){
  draw.moveTo(...from);draw.lineTo(end[0],end[1]-d*12);draw.lineTo(...end);draw.stroke();
  draw.beginPath();
  for(let i=0;i<=95;i++){
-   const t=selected-.049+.098*i/95,q=s.aim(centerline(t));let x=q[0]*w,y=q[1]*h;
+   const t=clamp(selected+(i/95*2-1)*13/264),q=s.aim(centerline(t));let x=q[0]*w,y=q[1]*h;
    if(!i)draw.moveTo(x,y);else draw.lineTo(x,y)
  }
  draw.lineWidth=d*1.24;draw.strokeStyle='rgba(255,255,255,.68)';draw.stroke();
- draw.beginPath();draw.arc(...from,3.65*d,0,2*PI);draw.fillStyle='white';draw.fill();draw.strokeStyle='#043477';draw.lineWidth=d*1.17;draw.stroke();
+ draw.beginPath();draw.arc(...from,4.2*d,0,2*PI);draw.fillStyle='white';draw.fill();draw.strokeStyle='#043477';draw.lineWidth=d*1.6;draw.stroke();
  draw.restore()
 }
 function paint(f=current==="model"?1:0){
@@ -820,7 +818,7 @@ function sync(){
  $('.p-tools').hidden=plain;
  move.hidden=model;reset.hidden=!turned;
  move.textContent=active?'Pause':end?'See it again':sec<.08?'See the cut':'Continue';
- tip.hidden=turned;tip.textContent=model?'Drag the gap along the sequence':'Drag to rotate';
+ tip.hidden=turned;tip.textContent=model?'Explore the sequence':'Drag to rotate';
  stage.setAttribute('aria-label',model?'Rotate the folded enzyme':active?'Pause the cut':end?'See the cut again':'Show the cut');
 }
 function halt(){
@@ -870,12 +868,13 @@ function choose(next,quiet=false){
  $('#p-place').textContent=$('h1').innerText+' · '+x.body;
  atlas.dataset.face=next;top.dataset.look=next;
  atlas.classList.toggle('cursor-interaction',next==='bottle');
- $('.answer-copy').textContent=next==='model'?'We use patterns learned by the model to help choose which versions of PETase to test against the original enzyme in the lab.':intro;
+ $('.question').textContent=x.heading||heading;
+ $('.answer-copy').textContent=x.detail||intro;
  strip.hidden=next!=='model';
  stage.disabled=next==='bottle';lens.hidden=next!=='bottle';
  $('.glass').setAttribute('aria-hidden',String(next!=='bottle'));
  for(const button of each('[data-look]'))if(button.tagName==='BUTTON')button.setAttribute('aria-pressed',String(button.dataset.look===next));
- surf.setAttribute('aria-label',next==='model'?'The white ribbon shows the known part of PETase hidden in the strip. It follows your selection.':'PETase and a strand of PET. One bond breaks and the two ends separate.');
+ surf.setAttribute('aria-label',next==='model'?'The dot marks the selected amino acid on PETase. White shows its neighbors in the sequence.':'PETase and a strand of PET. One bond breaks and the two ends separate.');
  sync();
  if(next==='bottle')return;
  if(quiet||reduce.matches){paint();return}
