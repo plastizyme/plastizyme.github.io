@@ -6,486 +6,123 @@
     <title>High School Challenge | Plastizyme</title>
     <meta name="description" content="Explore Plastizyme’s six-week mentored pilot for high school students. See what the $2,795 founding tuition covers and read a simulated results brief.">
     <link rel="canonical" href="https://plastizyme.com/challenge/">
-    <link rel="icon" type="image/png" href="../favicon.png">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&amp;family=Montserrat:wght@400;700&amp;display=swap">
-    <style>
-        :root {
-            --navy: #2c3e50;
-            --teal: #11666a;
-            --mist: #f2f6f6;
-            --line: #b7d5d5;
-            --space: min(4vw, 3.5rem);
-            --gutter: max(5.5vw, (100vw - 77rem) / 2);
-        }
+    <meta name="theme-color" content="#043477">
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="preload" href="/assets/barlow-medium.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/assets/plastizyme.css">
+    <script defer src="/assets/plastizyme.js"></script>
+    <script defer src="/assets/challenge.js"></script>
+    <noscript>
+<style>
+#plastizyme-inside .glass,#plastizyme-inside .atlas,#plastizyme-inside .p-figure,#plastizyme-inside .p-copy,#plastizyme-inside .plate-index,#plastizyme-inside .p-sign,#plastizyme-inside #learn-more-btn{display:none!important}
+#plastizyme-inside .p-panel[hidden]{display:grid!important}
+#plastizyme-inside .p-type{width:100%;padding-bottom:2rem}
+#plastizyme-inside .p-plate{min-height:0!important}
+#plastizyme-inside .p-chart{display:block}
+#plastizyme-inside .p-key{display:flex;flex-direction:row;flex-wrap:wrap}
+#plastizyme-inside .p-toggle{pointer-events:none}
+</style>
+</noscript>
 
-        * { box-sizing: border-box; }
-
-        body {
-            margin: 0;
-            overflow-wrap: anywhere;
-            color: var(--navy);
-            font: 1.125rem/1.5 'Roboto', Arial, sans-serif;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        h1, h2 { margin: 0; font-family: 'Montserrat', Arial, sans-serif; line-height: 1.2; }
-        p { margin: 0; text-wrap: pretty; }
-        a { color: inherit; text-underline-offset: .22em; }
-        a:focus-visible, button:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
-        section:focus-visible { outline: 3px solid var(--teal); outline-offset: -3px; }
-        header > a, footer a, .about a, .jump {
-            display: inline-flex;
-            align-items: center;
-            min-height: 44px;
-        }
-
-        .jump { color: var(--teal); font-weight: bold; margin-top: .5rem; gap: .55em; }
-        .jump svg { flex: none; width: 1.1em; height: 1.1em; }
-        .skip { position: absolute; top: -10rem; left: 1rem; padding: .6em; background: white; }
-        .skip:focus { top: .7rem; }
-        .intro > *, .families > * { min-width: 0; }
-        .overview > *, .inquiries > * { max-width: 100%; }
-        header { min-height: 76px; gap: 0 .75rem; }
-
-        header, nav, footer { display: flex; flex-wrap: wrap; align-items: center; }
-        header, footer {
-            justify-content: space-between;
-            padding-inline: var(--gutter);
-            background: var(--navy);
-            color: white;
-        }
-
-        header img { display: block; width: 156px; height: auto; }
-        nav { gap: 0 clamp(1.5rem, 6vw, 5rem); }
-        nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: 1rem; text-decoration: none; padding-block: .65rem; }
-        nav a:hover { text-decoration: underline; }
-        nav [aria-current] { font-weight: bold; box-shadow: inset 0 -4px #b9e6e3; }
-        nav a:focus-visible { outline-offset: -2px; }
-
-        .intro {
-            display: grid;
-            grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-            background: white;
-        }
-
-        .overview {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            justify-content: center;
-            padding: clamp(2.5rem, 4vw, 4rem) var(--space) clamp(2.5rem, 4vw, 4rem) var(--gutter);
-        }
-
-        .label {
-            color: var(--teal);
-            font-weight: bold;
-            font-size: .875rem;
-            letter-spacing: .13em;
-            text-transform: uppercase;
-        }
-
-        h1 {
-            margin: 1.25rem 0;
-            font-size: clamp(2.25rem, 3.8vw, 3.4rem);
-            letter-spacing: -.035em;
-            line-height: 1.14;
-            max-width: min(100%, 18ch);
-        }
-
-        h1 span { color: var(--teal); }
-        .overview p:not(.label) { max-width: 59ch; font-size: 1.15rem; }
-        .overview strong { color: var(--teal); }
-        .overview p + p { margin-top: .65rem; }
-
-        .inquiries {
-            background: var(--mist);
-            padding: 2.5rem var(--gutter) 2.5rem var(--space);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: flex-start;
-        }
-
-        .inquiries h2 {
-            margin: .5rem 0 .65rem;
-            font-size: clamp(1.65rem, 2.45vw, 2.1rem);
-            color: var(--teal);
-            letter-spacing: -.015em;
-        }
-
-        .inquiries h2 span { color: var(--navy); font-size: .66em; letter-spacing: normal; }
-        .inquiries p + p { margin-top: .65rem; }
-        .inquiries .audience { font-weight: bold; font-size: 1rem; }
-        .inquiries .button {
-            min-height: 48px;
-            border-radius: 2px;
-            background: var(--teal);
-            color: white;
-            padding: .9rem .7rem;
-            margin: 1rem 0 .65rem;
-            text-align: center;
-            text-decoration: none;
-            font-weight: bold;
-            width: 100%;
-        }
-
-        .button:hover { background: #0a5155; }
-        .button:focus-visible { outline-color: var(--navy); }
-        .inquiries .guide, .contact { font-size: 1rem; }
-        .copy-help { display: grid; margin-top: .8rem; }
-        .copy-help span, .copy-help::before { grid-area: 1 / 1; }
-        .copy-help::before {
-            /* Reserve the second line at large text sizes when the message changes. */
-            content: "No email app? Use this address.";
-            visibility: hidden;
-        }
-
-        .contact {
-            display: flex;
-            align-items: center;
-            gap: 0 .8rem;
-            flex-wrap: wrap;
-            margin-top: .125rem;
-            max-width: 100%;
-        }
-
-        .email {
-            display: inline-flex;
-            align-items: center;
-            min-height: 44px;
-            max-width: 100%;
-            color: var(--teal);
-            font-weight: bold;
-            -webkit-user-select: all;
-            user-select: all;
-        }
-        .copy {
-            min-width: 44px;
-            max-width: 100%;
-            background: transparent;
-            color: var(--teal);
-            border: 1px solid;
-            border-radius: .25rem;
-            font: inherit;
-            min-height: 44px;
-            cursor: pointer;
-            padding: .25rem .75rem;
-        }
-
-        .copy:hover { background: white; }
-        .copy:focus-visible { outline-color: var(--navy); }
-
-        .steps {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: var(--space);
-            margin: 0;
-            padding: clamp(1.75rem, 3.5vw, 3.25rem) var(--gutter);
-            border-top: 1px solid var(--line);
-            list-style: none;
-        }
-
-        .steps li { min-width: 0; }
-
-        .steps span {
-            float: left;
-            margin-right: .8rem;
-            font-weight: bold;
-            color: var(--teal);
-            font-variant-numeric: tabular-nums;
-        }
-
-        .steps h2 { font-size: clamp(1.2rem, 1.65vw, 1.4rem); margin-bottom: .75rem; }
-        .steps p { font-size: 1.0625rem; }
-
-        .families {
-            padding: clamp(2rem, 4vw, 4rem) var(--gutter);
-            background: var(--mist);
-            border-top: 1px solid var(--line);
-            display: grid;
-            grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-            gap: var(--space);
-            font-size: 1.0625rem;
-        }
-
-        .families h2 { font-size: clamp(1.4rem, 2vw, 1.75rem); margin-bottom: .75rem; }
-        .families h3 { margin: 1.25rem 0 .35rem; font-size: 1.125rem; color: var(--teal); }
-        #inquiry, #sample { scroll-margin-top: 1rem; }
-        #sample:focus-visible { outline-offset: 6px; }
-        .families figure {
-            --inset: clamp(14px, 2vw, 24px);
-            margin: 1.25rem 0 0;
-            padding: 0 var(--inset) 1.25rem;
-            background: white;
-            border-bottom: 2px solid var(--navy);
-        }
-
-        figcaption {
-            margin-inline: calc(-1 * var(--inset));
-            padding: .75rem var(--inset);
-            background: var(--navy);
-            color: white;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: .4rem;
-            font-weight: bold;
-        }
-
-        figcaption img { display: block; width: min(28vw, 116px); height: auto; }
-        .families figure h3 { margin: 1rem 0 .25rem; }
-        .families figure .discussion { margin-top: 1rem; padding-top: .85rem; border-top: 1px solid var(--line); }
-        .families figure .discussion strong { color: var(--teal); }
-        .families figure .note { margin-top: .75rem; font-size: 1rem; }
-        .readings {
-            font-size: 1rem;
-            font-variant-numeric: tabular-nums;
-            margin: .5rem 0 0;
-        }
-
-        .readings div {
-            padding-block: .4rem;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            gap: 0 .5rem;
-            border-bottom: 1px solid var(--line);
-        }
-
-        .readings dt::before {
-            content: "";
-            display: inline-block;
-            width: 1.4rem;
-            margin: 0 .55rem .25em 0;
-            border-top: 3px solid var(--teal);
-        }
-
-        .readings div:nth-child(2) dt::before { border-top: 3px dashed var(--navy); }
-        .readings div:last-child dt::before { border-top: 3px dotted #915519; }
-        .readings dd { font-weight: bold; margin: 0; }
-        .families section:last-child h3 { padding-top: 1rem; border-top: 1px solid var(--line); }
-
-        .families figure svg {
-            display: block;
-            width: 100%;
-            max-width: 25rem;
-            margin: .75rem auto 0;
-            fill: var(--navy);
-            font-size: 16px;
-        }
-
-        .about {
-            margin-inline: var(--gutter);
-            padding: 1.75rem 0 2rem;
-            align-items: baseline;
-            display: flex;
-            gap: 2rem;
-        }
-
-        .about strong, .about a { color: var(--teal); }
-        .about strong { flex-shrink: 0; max-width: 100%; }
-        .about a { display: flex; width: fit-content; }
-        footer { margin-top: auto; padding-block: 1rem; gap: .5rem; font-size: 1rem; }
-        footer .mailing-address { width: 100%; text-wrap: pretty; }
-
-        @media (max-width: 60rem) {
-            .intro { grid-template-columns: minmax(0, 1fr); }
-            .overview, .inquiries { padding: 2rem var(--gutter); }
-            h1 { font-size: clamp(1.9rem, 6.25vw, 2.75rem); }
-            .inquiries .button { max-width: 26rem; }
-            .steps { grid-template-columns: minmax(0, 1fr); gap: 1.35rem; }
-            .steps h2 { margin: 0 0 .45rem; }
-            .steps li { padding-left: 2.25rem; }
-            .steps span { margin-left: -2.25rem; }
-            .families { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
-            .about { flex-direction: column; gap: .5rem; }
-        }
-
-        @media (max-width: 42rem) {
-            body, .overview p:not(.label), .steps p, .families { font-size: 1rem; }
-            header { min-height: 66px; padding-block: .35rem; }
-            header img { width: min(40vw, 144px); }
-            nav a { font-size: .95rem; padding-block: .25rem; }
-            nav [aria-current] { display: none; }
-            .overview, .inquiries { padding-block: 1.25rem; }
-            .label { font-size: .75rem; letter-spacing: .095em; }
-            h1 { margin-block: .6rem; font-size: clamp(1.45rem, 8vw, 2.5rem); }
-            .jump { margin-top: .25rem; }
-            .families { padding-block: 1.5rem; }
-            .steps li { padding-left: 1.9rem; }
-            .steps span { margin-left: -1.9rem; margin-right: 0; line-height: 1.4; }
-            #sample { margin-inline: -2vw; padding-inline: 2vw; }
-            .families figure { margin-inline: -2vw; }
-            .families figcaption { font-size: .9375rem; }
-            footer { font-size: .875rem; }
-        }
-    </style>
 </head>
-<body>
-    <a class="skip" href="#main">Skip to content</a>
-    <header>
-        <a href="../"><img src="../logo-2.png" width="368" height="116" alt="Plastizyme home"></a>
-        <nav aria-label="Main">
-            <a href="../">Plastizyme home</a>
-            <a href="./" aria-current="page">High School Challenge</a>
-        </nav>
-    </header>
+<body id="top">
+<div id="plastizyme-inside">
+<a class="p-skip" href="#main">Skip to content</a>
+<div class="p-top">
+<header class="p-mast">
+<a class="p-logo" href="/" aria-label="Plastizyme home"><img alt="Plastizyme" width="368" height="116" src="/logo-2.png"></a>
+<nav aria-label="Plastizyme">
+ <a href="/">Research</a>
+ <a href="/challenge/" aria-current="page" aria-label="High School Challenge"><span class="p-large">High School</span> Challenge</a>
+</nav>
+</header>
+<div class="p-plate" id="main" tabindex="-1">
+ <div class="p-type">
+  <h1 id="p-hero-title">High School<br>Challenge</h1>
+  <p class="p-deck">Choose an enzyme design for a lab&nbsp;test on PET, the plastic in drink bottles.</p>
+ </div>
+ <canvas class="glass" role="img" aria-label="Line drawing of the threaded neck and shoulder of a PET bottle."></canvas>
+</div>
+</div>
 
-    <main id="main">
-        <div class="intro">
-            <div class="overview">
-                <p class="label">Plastizyme High School Challenge</p>
-                <h1>Will the lab results match <span>your teen’s prediction?</span></h1>
-                <p><strong>Six-week individual pilot</strong></p>
-                <p>Your teen chooses an enzyme design and predicts whether it will thin a sheet of PET, the plastic in many drink bottles.</p>
-                <a class="jump" href="#sample">See a simulated results brief <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2V17 M4 11L10 17L16 11" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></a>
-            </div>
+<main class="p-flow">
+ <div id="p-challenge" data-content="challenge" class="p-content">
+  <button id="tuition" class="p-bar p-toggle cursor-interaction" type="button" aria-controls="p-families" aria-expanded="false">
+   <span class="p-facts"><span>6 weeks</span><span><span class="p-large">One-on-one mentoring</span><span class="p-small">1:1<span class="p-medium"> mentoring</span></span></span><span><b>$2,795</b><span class="p-large"> tuition</span></span></span>
+   <span class="p-action"><span><span class="p-large">What’s included</span><span class="p-small">Details</span></span><span aria-hidden="true" class="p-sign"></span></span>
+  </button>
+  <div class="p-panel" id="p-families" hidden>
+   <div>
+    <h2>Working with a mentor</h2>
+    <p>Before the test, you write down how thin you think the PET film will get and why. A PhD-level mentor helps you weigh the evidence for your one-page report.</p>
+   </div>
+   <div>
+    <h2>What tuition covers</h2>
+    <p>The $2,795 pilot includes six weeks of mentoring, a planned independent lab test of one design and a discussion of your report.</p>
+    <p>Results may arrive after mentoring ends. The lab may find no measurable change or get no usable data.</p><p class="p-note">We share the lab spreadsheet with families when we have permission. <a href="#inquiry">Ask about the next start date</a>.</p>
+   </div>
+  </div>
+  <section class="p-section" id="sample" aria-labelledby="p-chart-title">
+   <div class="p-title"><h2 id="p-chart-title">PET film thickness</h2><span class="p-label" id="p-demo">Simulated data</span></div>
+   <figure class="p-chart" aria-label="Simulated results from an example report">
+    <div class="p-figure">
+     <svg class="p-plot" role="img" aria-label="Four simulated traces over eight hours. All start at 224 micrometers. The new design ends at 168 and 174 in two trials. The earlier design ends at 126. The film without an enzyme stays near 224."></svg>
+     <input type="range" class="p-scrub cursor-interaction" min="0" max="8" step="2" value="8" aria-label="Time in the simulated test, in hours" aria-describedby="p-help">
+     <span id="p-help" class="p-visually-hidden">Choose an hour to compare film thickness. Use the arrow keys to move in two-hour steps.</span>
+    </div>
+    <figcaption class="p-key">
+     <span class="p-key-at">After 8 hours</span>
+     <dl class="p-one"><dt><i aria-hidden="true" class="p-line"></i>New design</dt><dd><span id="p-two">168 &amp; 174</span> <small>µm</small></dd></dl>
+     <dl class="p-ref"><dt><i aria-hidden="true" class="p-line"></i>Earlier design</dt><dd><span id="p-prior">126</span> <small>µm</small></dd></dl>
+     <dl class="p-none"><dt><i aria-hidden="true" class="p-line"></i>No enzyme</dt><dd><span id="p-control">≈224</span> <small>µm</small></dd></dl>
+    </figcaption>
+   </figure>
+   <div class="p-sheet">
+    <button class="p-toggle cursor-interaction" type="button" aria-expanded="false" aria-controls="p-results"><span>Read the sample report</span><span class="p-sign" aria-hidden="true"></span></button>
+    <div id="p-results" class="p-panel" hidden>
+     <div>
+      <h3>Prediction</h3>
+      <p>After eight hours, the new design will leave a thinner film than the earlier design.</p>
+      <p class="p-note">All four films started at 224&nbsp;µm. Each blue line shows one trial of the new design.</p>
+     </div>
+     <div>
+      <h3>What the graph shows</h3>
+      <p>Both trials went against the prediction. At eight hours, the films were 42 and 48&nbsp;µm thicker than the earlier sample.</p>
+      <p class="p-note">The earlier test ran separately. What would you check before comparing the two designs?</p><p class="p-note">Thickness is estimated from an electrical signal. It doesn’t tell us what percentage of the PET’s mass was converted.</p>
+     </div>
+    </div>
+   </div>
+  </section>
+  <div class="p-sheet">
+    <button id="faq" class="p-toggle" type="button" aria-controls="p-faq" aria-expanded="false"><span>Family FAQ</span><span class="p-sign" aria-hidden="true"></span></button>
+    <div id="p-faq" class="p-panel" hidden>
+      <div><h3>How does the mentor help?</h3><p>A PhD-level mentor helps the student ask a testable question, read the graph and weigh the evidence. The design choice, prediction and conclusion belong to the student.</p></div>
+      <div><h3>Is the computer estimate a lab result?</h3><p>No. The estimate is a prediction about whether the enzyme can be made. It can’t guarantee success or tell us how well the enzyme will work.</p></div>
+      <div><h3>What if the lab finds no measurable activity?</h3><p>If the test ran as intended, this is a valid result. The student can compare it with their prediction. Tiny changes may be too small to measure.</p></div>
+      <div><h3>What if the result is inconclusive?</h3><p>The test ran, but the evidence is too uncertain to tell whether there was activity. The student can explain why the question remains open.</p></div>
+      <div><h3>What if the test can’t run?</h3><p>There’s no measurement for that design. Recording a zero would imply a test took place.</p></div>
+      <div><h3>How do I find out if the pilot is a fit?</h3><p>Parents, guardians and teachers can ask us about dates, who can participate, weekly hours and when to expect results. An inquiry doesn’t reserve a place.</p></div>
+    </div>
+  </div>
+ </div>
 
-            <section class="inquiries" id="inquiry" aria-labelledby="tuition" tabindex="-1">
-                <p class="audience">For parents, guardians and teachers</p>
-                <h2 id="tuition">$2,795 <span>founding tuition</span></h2>
-                <p>Tuition covers one-on-one mentoring, a planned independent lab test of one design and a discussion of the student’s one-page results brief.</p>
-                <p><strong>Lab results can arrive after mentoring ends.</strong> We can’t guarantee measurable activity or a usable result.</p>
-                <a class="button" href="mailto:hello@plastizyme.com?subject=Individual%20research%20pilot&amp;body=Hello%20Plastizyme%2C%0D%0A%0D%0AWhen%20is%20the%20next%20start%20date%20for%20the%20High%20School%20Challenge%3F" aria-describedby="email-guide">Ask about the next start date</a>
-                <p class="guide" id="email-guide">Opens your email app. Please leave out student details. We’ll reply about dates and who can take part. An inquiry doesn’t enroll anyone or require payment.</p>
-                <div class="guide copy-help">
-                    <span role="status" aria-atomic="true">No email app? Use this address.</span>
-                </div>
-                <div class="contact">
-                    <a class="email" href="mailto:hello@plastizyme.com?subject=Individual%20research%20pilot">hello@plastizyme.com</a>
-                    <button class="copy" type="button" aria-label="Copy email address" hidden>Copy</button>
-                </div>
-            </section>
-        </div>
+</main>
+<footer id="inquiry">
+<div class="p-footer">
+ <div>
+  <h2 class="p-invite"><a href="mailto:hello@plastizyme.com?subject=Individual%20research%20pilot&amp;body=Hello%20Plastizyme%2C%0D%0A%0D%0AWhen%20is%20the%20next%20start%20date%20for%20the%20High%20School%20Challenge%3F">Ask about the next start date</a></h2>
+  <p class="p-contact-note">Parents, guardians and teachers can ask about eligibility and weekly hours. Please leave out student details. An inquiry doesn’t enroll anyone or require payment.</p>
+ </div>
+ <div class="p-mail">
+  <a class="p-address" href="mailto:hello@plastizyme.com?subject=Individual%20research%20pilot&amp;body=Hello%20Plastizyme%2C%0D%0A%0D%0AWhen%20is%20the%20next%20start%20date%20for%20the%20High%20School%20Challenge%3F" dir="ltr">hello@plastizyme.com</a>
+  <button type="button" class="p-copy cursor-interaction" aria-label="Copy email address">Copy</button>
+ </div>
+ <span class="p-visually-hidden" role="status"></span>
+</div>
 
-        <ol class="steps" role="list" aria-label="How the Challenge works">
-            <li>
-                <span aria-hidden="true">01</span>
-                <h2>Make a prediction</h2>
-                <p>The student chooses a design and explains what they expect to see. The mentor asks what evidence would change their mind.</p>
-            </li>
-            <li>
-                <span aria-hidden="true">02</span>
-                <h2>Decide what to test</h2>
-                <p>If a computer estimate suggests the enzyme may be hard to make, the student can choose another design before the lab test.</p>
-            </li>
-            <li>
-                <span aria-hidden="true">03</span>
-                <h2>Explain the evidence</h2>
-                <p>The student compares the lab measurements with their prediction and discusses the evidence with their mentor.</p>
-            </li>
-        </ol>
+</footer>
 
-        <div class="families">
-            <section id="sample" aria-labelledby="sample-title" tabindex="-1">
-                <h2 id="sample-title">The student’s results brief</h2>
-                <p>The brief connects a prediction, a graph and a conclusion. Families also receive the lab spreadsheet when we have permission to share it.</p>
-                <figure>
-                    <figcaption>
-                        <img src="../logo-2.png" width="368" height="116" alt="Plastizyme">
-                        Simulated results brief
-                    </figcaption>
-                    <h3>Prediction</h3>
-                    <p>The chosen design will thin the PET film more than a design tested earlier. The earlier result is the benchmark.</p>
-                    <svg viewBox="0 0 348 338" role="img" aria-labelledby="trend-title" aria-describedby="trend-description">
-                        <title id="trend-title">Simulated example · not student or lab data</title>
-                        <desc id="trend-description">Estimated PET film thickness in micrometers at 0, 2, 4, 6 and 8 hours. The solid lines show two trials of the chosen design. Trial one reads 224, 214, 199, 183 and 168. Trial two reads 224, 216, 202, 188 and 174. The dashed benchmark from a separate earlier test falls from 224 to 205, 177, 151 and 126. The dotted no-enzyme control stays near 224.</desc>
-                        <g text-anchor="middle" font-weight="bold">
-                            <text x="174" y="22" fill="var(--teal)">Simulated example · not student or lab data</text>
-                            <text x="174" y="49">Estimated PET film thickness (µm)</text>
-                        </g>
-                        <g fill="none" stroke-width="2.5">
-                            <path d="M12 68H39 M12 73H39" stroke="var(--teal)"/>
-                            <path d="M12 94H39" stroke="var(--navy)" stroke-dasharray="8 4"/>
-                            <path d="M206 94H233" stroke="#915519" stroke-dasharray="1 5" stroke-linecap="round"/>
-                        </g>
-                        <text x="47" y="76">Chosen design (two trials)</text>
-                        <text x="47" y="99">Earlier benchmark</text>
-                        <text x="241" y="99">No enzyme</text>
-                        <path d="M48 116H336 M48 156H336 M48 196H336 M48 236H336 M48 276H336" fill="none" stroke="var(--line)"/>
-                        <g text-anchor="end">
-                            <text x="39" y="121">240</text>
-                            <text x="39" y="161">200</text>
-                            <text x="39" y="201">160</text>
-                            <text x="39" y="241">120</text>
-                            <text x="39" y="281">80</text>
-                        </g>
-                        <g fill="none" stroke-width="2.5" stroke-linejoin="round">
-                            <polyline stroke="var(--teal)" points="48,132 57,132.3 66,132.9 75,134.2 84,135.8 93,136.8 102,138.8 111,140.2 120,142 129,143.4 138,145.7 147,147.5 156,149.8 165,151 174,153.1 183,155.4 192,157 201,159.4 210,161.8 219,163.7 228,165.2 237,167.8 246,169.7 255,171.1 264,173 273,174.9 282,176.1 291,178.5 300,180.9 309,182.8 318,184.1 327,186.4 336,188"/>
-                            <polyline stroke="var(--teal)" points="48,132 57,132 66,132.6 75,133.6 84,134.6 93,136.3 102,137.2 111,138.8 120,140 129,141.9 138,143.1 147,145 156,146.4 165,148.5 174,149.9 183,151.5 192,154 201,155.3 210,157.5 219,159.1 228,160.6 237,162.7 246,164.8 255,166.6 264,168 273,170 282,171.9 291,173.2 300,175.5 309,177 318,178.8 327,180.6 336,182"/>
-                            <polyline stroke="var(--navy)" stroke-dasharray="8 4" points="48,132 57,132.8 66,134.6 75,136.5 84,139.1 93,141.6 102,144.8 111,148.3 120,151 129,154.6 138,158.5 147,161.8 156,165.7 165,169.6 174,172.3 183,175.4 192,179 201,182.4 210,185.1 219,188.3 228,192.5 237,195.7 246,198.7 255,201.3 264,205 273,207.6 282,211 291,214.9 300,218 309,220.4 318,223.9 327,226.6 336,230"/>
-                            <polyline stroke="#915519" stroke-dasharray="1 5" stroke-linecap="round" points="48,132 57,132.1 66,132.3 75,131.7 84,132.2 93,132.3 102,131.9 111,131.8 120,132 129,131.6 138,131.9 147,132.1 156,131.7 165,132.2 174,132 183,131.8 192,132.2 201,132.1 210,132.3 219,131.8 228,132 237,132.1 246,132.2 255,132.5 264,132.1 273,132 282,132.4 291,132.2 300,132.5 309,131.9 318,132.2 327,132.4 336,132.3"/>
-                        </g>
-                        <g text-anchor="middle">
-                            <text x="48" y="299">0</text>
-                            <text x="120" y="299">2</text>
-                            <text x="192" y="299">4</text>
-                            <text x="264" y="299">6</text>
-                            <text x="336" y="299">8</text>
-                            <text x="192" y="324">Elapsed time (hours)</text>
-                        </g>
-                    </svg>
-                    <h3>Film thickness after 8 hours</h3>
-                    <p>Each film started at 224&nbsp;µm. A lower line means a thinner film.</p>
-                    <dl class="readings">
-                        <div><dt>Chosen design</dt><dd>168 and 174&nbsp;µm</dd></div>
-                        <div><dt>Earlier benchmark</dt><dd>126&nbsp;µm</dd></div>
-                        <div><dt>No enzyme</dt><dd>About 224&nbsp;µm</dd></div>
-                    </dl>
-                    <h3>Interpretation</h3>
-                    <p>The film got thinner in both trials, but the earlier benchmark showed more thinning. These results don’t support the prediction.</p>
-                    <p class="discussion"><strong>For discussion with a mentor</strong><br>What would we need to know about the earlier test to make a fair comparison?</p>
-                    <p class="note">Thickness in micrometers (µm) is an estimate from an electrical signal. It can’t tell us what percentage of the PET’s mass was converted.</p>
-                </figure>
-            </section>
 
-            <section aria-labelledby="faq">
-                <h2 id="faq">Family FAQ</h2>
-                <h3>How does the mentor help?</h3>
-                <p>A PhD-level mentor helps the student ask a testable question, read the graph and weigh the evidence. The design choice, prediction and conclusion belong to the student.</p>
-                <h3>Is the computer estimate a lab result?</h3>
-                <p>No. The estimate is a prediction about whether the enzyme can be made. It can’t guarantee success or tell us how well the enzyme will work.</p>
-                <h3>What if the lab finds no measurable activity?</h3>
-                <p>If the test ran as intended, this is a valid result. The student can compare it with their prediction. Tiny changes may be too small to measure.</p>
-                <h3>What if the result is inconclusive?</h3>
-                <p>The test ran, but the evidence is too uncertain to tell whether there was activity. The student can explain why the question remains open.</p>
-                <h3>What if the test can’t run?</h3>
-                <p>There’s no measurement for that design. Recording a zero would imply a test took place.</p>
-                <h3>How do I find out if the pilot is a fit?</h3>
-                <p>Parents, guardians and teachers can ask us about dates, who can participate, weekly hours and when to expect results. An inquiry doesn’t reserve a place.</p>
-                <a class="jump" href="#inquiry">Back to tuition and inquiry</a>
-            </section>
-        </div>
-
-        <p class="about">
-            <strong>About Plastizyme</strong>
-            <span>We’re studying whether enzymes could help recycle used PET packaging. <a href="../#about">Our research</a></span>
-        </p>
-    </main>
-
-    <footer>
-        <span>&copy; Plastizyme</span>
-        <a href="../">Plastizyme home</a>
-        <span class="mailing-address">Mailing address: 4030 Wake Forest Road, Ste 349, Raleigh, NC 27609</span>
-    </footer>
-    <script>
-        // The address stays selectable even without clipboard access or JavaScript.
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            const copy = document.querySelector('.copy');
-            const status = document.querySelector('.inquiries [role="status"]');
-            copy.hidden = false;
-            copy.addEventListener('click', async () => {
-                try {
-                    await navigator.clipboard.writeText(document.querySelector('.email').textContent);
-                    status.textContent = 'Email address copied.';
-                } catch {
-                    status.textContent = 'Select the address to copy it.';
-                }
-            });
-        }
-    </script>
+</div>
 </body>
 </html>
