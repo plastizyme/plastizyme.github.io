@@ -166,12 +166,52 @@
         .player svg { position: relative; width: 64px; }
         .player a:hover circle { fill: var(--teal); }
         .video figcaption { margin-top: .8rem; }
-        .research { padding-block: var(--space); }
-        .research .pair { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); }
-        .research .pair + .pair { border-top: 1px solid var(--line); margin-top: 2.75rem; padding-top: 2.75rem; }
-        .research h2 + p { max-width: 36ch; }
-        .research dt { font-weight: bold; color: var(--teal); }
-        .research dd + dt { margin-top: 1.1rem; }
+        .research {
+            padding-block: var(--space);
+            grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+            align-items: start;
+        }
+        .research h2 {
+            font: bold 1.125rem/1.45 Roboto, Arial, sans-serif;
+            letter-spacing: normal;
+            color: var(--teal);
+        }
+        .research .question {
+            font: bold clamp(1.85rem, 3.1vw, 3.1rem)/1.12 Montserrat, Arial, sans-serif;
+            letter-spacing: -.035em;
+            color: var(--ink);
+            max-width: 19ch;
+            text-wrap: balance;
+        }
+        .research .question + p { max-width: 42ch; margin-top: 1.25rem; }
+        .research dl { margin-top: 1.3rem; }
+        .research dl div {
+            display: grid;
+            grid-template-columns: 7.25rem minmax(0, 1fr);
+            gap: .2rem .4rem;
+            border-top: 1px solid var(--line);
+            padding: .77rem 0;
+            line-height: 1.46;
+        }
+        .research dl div:last-child { padding-bottom: 0; }
+        .research dt { color: var(--ink); font-weight: bold; }
+        .research dd { max-width: 45ch; }
+
+        /* Several destinations can share a viewport near the end of the page. */
+        .research h2, .more h2, #contact { position: relative; width: fit-content; max-width: 100%; }
+        .research h2, .more h2 { scroll-margin-top: 1rem; }
+        .more h2:target { color: var(--teal); }
+        .research h2:target::before, .more h2:target::before, #contact:target::before {
+            content: "";
+            position: absolute;
+            top: -.55rem;
+            left: 0;
+            width: 2.5rem;
+            border-top: 3px solid var(--teal);
+        }
+        #contact:target::before { top: 0; border-color: #b9e6e3; }
+        #contact { -webkit-user-select: all; user-select: all; }
+        h2[tabindex]:focus-visible { outline: 2px solid var(--teal); outline-offset: 4px; }
         .challenge { padding-block: clamp(2.4rem, 4.8vw, 4.2rem); color: white; background: var(--navy); }
         .challenge h2 { color: white; }
         .challenge .wrap, .more section {
@@ -252,7 +292,7 @@
 
         @media (max-width: 53rem) {
             :root { --gap: 2rem; }
-            .pair, .research .pair { grid-template-columns: minmax(0, 1fr); }
+            .pair { grid-template-columns: minmax(0, 1fr); }
             .hero { gap: 1.5rem; padding-block: 2.2rem 2rem; }
             h1 { font-size: clamp(2rem, 8.4vw, 3.2rem); max-width: 19ch; }
             h2 { font-size: clamp(1.6rem, 6.3vw, 2rem); }
@@ -260,12 +300,15 @@
             .paths { margin-top: 1.25rem; gap: .4rem 1.35rem; }
             .bottle { max-width: 29rem; }
             .bottle figcaption { font-size: .875rem; margin-top: .5rem; }
-            .research .pair { gap: 1rem; }
-            .research h2 + p { max-width: none; }
-            .research .pair + .pair { margin-top: 2rem; padding-top: 2rem; }
+            .research h2 { font-size: 1.0625rem; }
+            .research h2 + p { margin-top: .8rem; }
+            .research .question + p { max-width: 55ch; }
             .more section, .challenge .wrap { flex-direction: column; align-items: flex-start; gap: 1rem; }
             .foot { align-items: flex-start; flex-direction: column; gap: .5rem; }
             .foot nav ul { justify-content: flex-start; }
+        }
+        @media (max-width: 32rem) {
+            .research dl div { grid-template-columns: minmax(0, 1fr); }
         }
         @media (max-width: 30rem) {
             body { font-size: 1.0625rem; }
@@ -303,11 +346,11 @@
                 <ul>
                     <li><a href="#PETase">PETase</a></li>
                     <li><a href="#about">About</a></li>
-                    <li><a href="#product">Product</a></li>
+                    <li><a href="#research">Research</a></li>
                     <li><a href="challenge/">High School Challenge</a></li>
                     <li><a href="#learn-more">Updates</a></li>
                     <li><a href="#Kickstarter">Kickstarter</a></li>
-                    <li><a href="mailto:hello@plastizyme.com?subject=Inquiry&amp;body=Hello,%20I%20would%20like%20to%20learn%20more%20about%20Plastizyme.">Contact</a></li>
+                    <li><a href="#contact">Contact</a></li>
                 </ul>
             </nav>
         </div>
@@ -439,27 +482,29 @@
             </div>
         </section>
 
-        <div class="wrap research">
-            <section class="pair" id="about" aria-labelledby="about-heading">
-                <h2 id="about-heading">About Plastizyme</h2>
-                <div>
-                    <p>We’re studying whether enzymes could make it easier to recycle used PET packaging. Our research is at an early stage.</p>
-                    <p>A sheet of PET can get thinner as it breaks down. Measuring its thickness alone tells us little about how much of that plastic could go into a new bottle.</p>
-                </div>
+        <div class="wrap pair research">
+            <section aria-labelledby="about">
+                <h2 id="about" tabindex="-1">About Plastizyme</h2>
+                <p class="question">How much of one bottle could become another?</p>
+                <p>A sheet of PET can get thinner as an enzyme breaks it down. Measuring that change alone can’t tell us how much of the plastic we could reuse.</p>
             </section>
 
-            <section class="pair" id="product" aria-labelledby="product-heading">
-                <div>
-                    <h2 id="product-heading">Product roadmap</h2>
-                    <p>Our goal is an enzyme system that could fit into an existing PET recycling process. We’re investigating what that would require.</p>
-                </div>
+            <section id="product" aria-labelledby="research">
+                <h2 id="research" tabindex="-1">Our research</h2>
+                <p>We’re studying whether enzymes could fit into an existing PET recycling plant. The work is at an early stage.</p>
                 <dl>
-                    <dt>Enzyme performance</dt>
-                    <dd>How consistently can the enzyme break down PET from different sources?</dd>
-                    <dt>Material recovery</dt>
-                    <dd>Which building blocks can be collected, and how pure are they?</dd>
-                    <dt>Use at a recycling facility</dt>
-                    <dd>What equipment, energy and costs would a larger process require?</dd>
+                    <div>
+                        <dt>Packaging</dt>
+                        <dd>Does the source of the PET change how well the enzyme works?</dd>
+                    </div>
+                    <div>
+                        <dt>Recovery</dt>
+                        <dd>Which materials can we collect, and how pure are they?</dd>
+                    </div>
+                    <div>
+                        <dt>At the plant</dt>
+                        <dd>What equipment and energy would a recycler need, and what would that cost?</dd>
+                    </div>
                 </dl>
             </section>
         </div>
@@ -475,18 +520,18 @@
         </section>
 
         <div class="wrap more">
-            <section id="learn-more" aria-labelledby="updates-heading">
+            <section aria-labelledby="learn-more">
                 <div>
-                    <h2 id="updates-heading">Project updates</h2>
+                    <h2 id="learn-more" tabindex="-1">Project updates</h2>
                     <p>Follow Plastizyme’s research by email.</p>
                     <p id="signup-confirmation" role="status" aria-atomic="true"></p>
                 </div>
                 <button class="action" type="button" id="learn-more-btn" aria-haspopup="dialog" aria-controls="popup">Get email updates</button>
                 <noscript><a href="mailto:hello@plastizyme.com?subject=Inquiry&amp;body=Hello,%20I%20would%20like%20to%20learn%20more%20about%20Plastizyme.">Contact Plastizyme</a></noscript>
             </section>
-            <section id="Kickstarter" aria-labelledby="project-heading">
+            <section aria-labelledby="Kickstarter">
                 <div>
-                    <h2 id="project-heading">Kickstarter</h2>
+                    <h2 id="Kickstarter" tabindex="-1">Kickstarter</h2>
                     <p>Read about the proposed kit for exploring how enzymes break down PET.</p>
                 </div>
                 <a class="text-link" href="https://www.kickstarter.com/projects/plastizyme/help-us-build-a-diy-plastic-degrading-enzyme-kit-prototype"
@@ -502,14 +547,14 @@
                 <ul>
                     <li><a href="#PETase">PETase</a></li>
                     <li><a href="#about">About</a></li>
-                    <li><a href="#product">Product</a></li>
+                    <li><a href="#research">Research</a></li>
                     <li><a href="challenge/">High School Challenge</a></li>
                     <li><a href="#learn-more">Updates</a></li>
                     <li><a href="#Kickstarter">Kickstarter</a></li>
-                    <li><a href="mailto:hello@plastizyme.com?subject=Inquiry&amp;body=Hello,%20I%20would%20like%20to%20learn%20more%20about%20Plastizyme.">Contact</a></li>
+                    <li><a href="#contact">Contact</a></li>
                 </ul>
             </nav>
-            <a href="mailto:hello@plastizyme.com?subject=Inquiry&amp;body=Hello,%20I%20would%20like%20to%20learn%20more%20about%20Plastizyme.">hello@plastizyme.com</a>
+            <a id="contact" href="mailto:hello@plastizyme.com?subject=Inquiry&amp;body=Hello,%20I%20would%20like%20to%20learn%20more%20about%20Plastizyme.">hello@plastizyme.com</a>
         </div>
     </footer>
 
