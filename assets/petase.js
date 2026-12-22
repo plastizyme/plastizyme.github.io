@@ -143,15 +143,17 @@ function bends(t,pet){
 const centralChain=pet; function movement(t,aspect,setting={}){
  const pet=setting.wider>1.15?extended:centralChain; const atoms=[],rods=[];
  const step=(a,b)=>ease(a,b,t);
- const approach=step(.42,4.79), zoom=step(1.98,5.9)*(1-step(9.9,13.35)), exit=step(9.41,13.85);
+ const approach=step(.42,4.79), zoom=step(1.98,5.72)*(1-step(9.9,13.35)), exit=step(9.41,13.85);
  const bind=step(6.52,7.09)*(1-step(9.07,9.83)), cut=7.1, wet=9.07;
- const apart=step(cut,8.73),free=step(wet,11.98),retreat=step(9.65,13.82);
+ // Open a visible gap while the camera still holds the same scale.
+ const u=clamp((t-cut)/1.38),apart=u*u*(3-2*u),free=step(wet,11.98),retreat=step(9.65,13.82);
  const th=setting.phi??166,high=setting.pitch??-29;
- const frame=rot(rz(-5*(1-approach)+exit*6),rx(high-3*(1-approach)-exit*9),ry(th-22*(1-approach)+step(9.34,14.55)*95));
+ const frame=rot(rz(-5*(1-approach)+exit*3),rx(high-3*(1-approach)-exit*6),ry(th-22*(1-approach)-step(9.34,14.55)*18));
  const shift=[1.3*(1-approach)-exit*.2-.32*(1-bind),1.319+13.85*(1-approach)+1.18*(1-bind)+14.94*retreat,-.41-4.3*(1-approach)-3.4*exit];
  if(setting.lift){shift[1]+=setting.lift;shift[0]+=setting.lift*.125;} const view=rot(rz(-1.52+zoom*2.8-exit*.38),rx(-4+zoom*7.5-4*exit),ry(-9+step(.0,9.5)*15-4.7*exit));
  const center=[.61*zoom-.71*retreat+.24*sin(t*.56),0,-5.5+zoom*5.7];
- let fov=mixRoot(71.4-13.4*approach+exit*12.5,13.6-3.9*step(4.8,7.27)+3*step(7.65,9.7),zoom)*(aspect<1.41?Math.pow(1.41/aspect,.69):1);
+ const detail=13.6-4.55*step(4.24,5.91)+3.65*step(8.07,9.78);
+ let fov=mixRoot(71.4-13.4*approach+exit*16.3,detail,zoom)*(aspect<1.41?Math.pow(1.41/aspect,.69):1);
  const dist=47+fov*1.12;
  center[1]=fov*(.300-.243*zoom)-1.7*step(9.65,11.7)+.22*exit;
  if(setting.wider)fov*=setting.wider; function project(p){
@@ -181,14 +183,14 @@ const centralChain=pet; function movement(t,aspect,setting={}){
  const tilt=setting.tilt??-159;
  const basis=rot(rz(.6-3.75*zoom+2*exit),rx(tilt+8.4*sin(t*.44)),ry(-1.1+2.75*sin(t*.58)));
  const leftTurn=rot(rz(free*1.6-exit*4.7),ry(-6*free),rx(-9*free)),rightTurn=rot(rz(5.15*apart-6.9*exit),rx(15*apart),ry(-8*exit));
- let ls=[-4.5*free-6.4*retreat,-1.83*free+.7*exit,1.32*free+1.52*exit],rs=[3.84*apart+6.5*exit,-1.25*apart-.95*exit,1.26*apart+1.9*exit];
+ let ls=[-4.5*free-7*retreat,-1.83*free+.7*exit,1.32*free+1.52*exit],rs=[3.84*apart+7.2*exit,-1.25*apart-.95*exit,1.26*apart+1.9*exit];
  const chain=(t===0?(pet.initial??=bends(0,pet)):bends(t,pet)).map(p=>mv(basis,p));
  let pivot=chain[pet.leaving];
  const pos=chain.map((p,i)=>{
    return i<pet.leaving?plus(mv(leftTurn,p),ls):plus(plus(mv(rightTurn,sub(p,pivot)),pivot),rs);
  });
  const C=pos[pet.acyl],O=pos[pet.leaving];
- let hot=step(5.18,6.42)*(1-step(7.1,7.55));
+ const hot=step(4.98,5.84)*(1-step(cut,7.39));
  let pFactor=1+.36*(1-zoom);
  for(let [i,a] of pet.atoms.entries()){
    if(Math.abs(a.u)>fov*aspect*.91+9)continue;
@@ -208,15 +210,16 @@ const centralChain=pet; function movement(t,aspect,setting={}){
      bar(plus(a,span),plus(b,span),.087*pFactor);bar(sub(a,span),sub(b,span),.087*pFactor);
    }
  }
- const flash=exp(-Math.pow((t-7.09)/.245,2)),flash2=exp(-Math.pow((t-9.05)/.269,2));
- if(t>=cut&&t<wet)bar(arm[2],C,.17,4,.25);
+ const flash=exp(-Math.pow((t-cut)/.19,2));
+ // Keep the short-lived enzyme attachment distinct from the bond that broke.
+ if(t>=cut&&t<wet)bar(arm[2],C,.143,8);
  const tip=plus(C,mv(leftTurn,pivot)),water=step(7.45,wet);
  const inlet=blend([2.57,-6.65,2.52],tip,water);
  inlet[0]+=.732*sin(water*PI);
  const W=t>=wet?tip:inlet;
  if(t>7.44){
    let fade=step(7.44,7.64);
-   sphere(W,.466*pFactor*fade,2,.20*flash2);
+   sphere(W,.466*pFactor*fade,2);
    if(t<wet){
      let wh=1-step(8.515,8.986);
      let lift=rot(rz(22-52*water),rx(-7+water*33),ry(6-16*water));
@@ -224,10 +227,10 @@ const centralChain=pet; function movement(t,aspect,setting={}){
        let pos=plus(W,mv(lift,[d*.756*wh,-.586*wh,0]));
        sphere(pos,.254*wh,1);bar(W,pos,.115*wh,3);
      }
-   }else bar(C,W,.156*pFactor,3,flash2*.4)
+   }else bar(C,W,.156*pFactor)
  }
- const pin=project(t<8.15?blend(C,sub(O,rs),.5):blend(C,arm[2],.47));
- const point=[...pin,.41*hot+.72*flash+.6*flash2,0];
+ const pin=project(blend(C,sub(O,rs),.5));
+ const point=[...pin,.41*hot+.53*flash,0];
  return {chain:pos,time:t,surface,view,center,frame,shift,atoms,rods,fov,dist,zoom,point,project,targets:{acyl:C,oxygen:O,pin:arm[2],water:W,helix:A([7.0194,14.4347,-22.1153]),strand:pos[pet.leaving+42]}};
 }
 function createOptics(canvas,foldShape,data,config={}){
@@ -360,7 +363,11 @@ void main(){
     if(m>3.5&&m<4.5){tint=vec3(1.,.71,.08);shade=vec3(.49,.17,.016);}
     if(m>4.5&&m<5.5){tint=vec3(.95,.99,1.);shade=vec3(.074,.34,.7);}
     if(m>5.5&&m<6.5){tint=vec3(.22,.48,.88);shade=vec3(.017,.08,.26);}
-    if(m>6.5&&m<7.5){tint=vec3(1.,.77,.18);shade=vec3(.55,.23,.02);}
+    if(m>6.5&&m<7.5){
+      float focus=smoothstep(4.86,5.82,mood.x);
+      tint=mix(vec3(1.,.77,.18),vec3(.44,.78,1.),focus);
+      shade=mix(vec3(.55,.23,.02),vec3(.03,.19,.45),focus);
+    }
     if(m>7.5){
       tint=m<8.5?vec3(.4,.68,.98):m<9.5?vec3(.18,.65,.99):m<10.5?vec3(.95,.37,.43):vec3(.87,.71,.42);
       shade=vec3(.03,.17,.44);
@@ -711,6 +718,13 @@ function createDrawing(canvas,shape,data){
     ctx.putImageData(field,0,0);
     const toScreen=q=>{let a=mv(v,sub(q,center)),f=scale/(dist-a[2]);return [w*.5+a[0]*f,h*.5-a[1]*f,f]};
     const palette=[[],['#fff','#e2eefb','#45678c'],['#ffb69e','#f04037','#790d1d'],['#fff','#a1c1de','#224c7a'],['#ffeea3','#ffbc39','#862f06'],[],['#ebf9ff','#377fda','#12377d'],['#fff5b9','#ffc34d','#974313'],['#b3daff','#528bce','#1d4071'],['#92e7ff','#2d91d9','#043466'],['#ffc9d9','#d97798','#532956'],['#ecd6b4','#c3aa87','#735952']];
+    if(scene.time>4.86){
+      const f=ease(4.86,5.82,scene.time);
+      palette[7]=[[255,245,185],[255,195,77],[151,67,19]].map((a,i)=>{
+        const cool=[[209,242,255],[101,184,255],[21,71,132]][i];
+        return 'rgb('+blend(a,cool,f).map(Math.round).join(',')+')'
+      })
+    }
     const balls=scene.atoms,bonds=scene.rods;
     function sticks(start,end,back){
      for(let i=start;i<end;i+=12){
@@ -779,7 +793,7 @@ function annotate(ctx,scene,w,h,screenPixels,opacity=1) {
   const {targets,project,time}=scene;
   const position=p=>{let u=project(p);return [u[0]*w,(1-u[1])*h]};
   const aspect=w/h, narrow=aspect<1.38;
-  const s=Math.max(13*w/screenPixels,Math.min(w*.036,h*.046));
+  const s=Math.max(14*w/screenPixels,Math.min(w*.036,h*.046));
   const pad=s*.43;
   ctx.save();
   ctx.lineWidth=Math.max(h*.0017,.74*w/screenPixels);
@@ -817,13 +831,34 @@ function annotate(ctx,scene,w,h,screenPixels,opacity=1) {
     }
     mark(p);label('PET chain',end,y0,'right');
   }
-  if(time>4.92&&time<7.24){
-    layer(ease(4.92,5.64,time)*(1-ease(6.88,7.22,time)));
+  // The seam of light splits with the chain. Both tips stay attached to
+  // projected atom centres in either renderer, even on a rotated phone.
+  if(time>7.1&&time<8.49){
+    const amount=ease(7.1,7.43,time)*(1-ease(7.85,8.49,time));
+    ctx.save();ctx.shadowBlur=0;
+    for(const [p,radius] of [[targets.acyl,.445],[targets.oxygen,.482]]){
+      const [x,y]=position(p);
+      const z=mv(scene.view,sub(p,scene.center))[2];
+      const r=h*radius*scene.dist/((scene.dist-z)*scene.fov);
+      const glow=ctx.createRadialGradient(x,y,0,x,y,2*r);
+      glow.addColorStop(0,'rgba(255,203,84,0)');
+      glow.addColorStop(.37,'rgba(255,197,73,.15)');
+      glow.addColorStop(.48,'rgba(255,238,168,.96)');
+      glow.addColorStop(.55,'rgba(255,186,49,.58)');
+      glow.addColorStop(1,'rgba(255,171,34,0)');
+      layer(.79*amount);ctx.fillStyle=glow;
+      ctx.fillRect(x-2*r,y-2*r,4*r,4*r)
+    }
+    ctx.restore()
+  }
+  if(time>4.92&&time<7.79){
+    layer(ease(4.92,5.64,time)*(1-ease(7.16,7.79,time)));
     let b=position(blend(targets.acyl,targets.oxygen,.5));
     let from=[b[0]+s*.28,b[1]+s*.45];
-    let x=w*(narrow?.647:.661),y=h*(narrow?.723:.710);
-    let mid=[from[0]+(y-from[1])*.565,y];
-    line([from,mid,[x,y]]);mark(from);label('Ester bond',x+pad,y);
+    const copy='PETase cuts here';
+    let x=Math.min(w*(narrow?.645:.637),w*.966-ctx.measureText(copy).width-pad),y=h*(narrow?.735:.732);
+    let mid=[Math.min(x-s*.44,from[0]+(y-from[1])*.565),y];
+    line([from,mid,[x,y]]);mark(from);label(copy,x+pad,y);
   }
   if(time>12.6){
     layer(ease(12.6,13.37,time));
@@ -842,7 +877,7 @@ function annotate(ctx,scene,w,h,screenPixels,opacity=1) {
 function plate(lens){
  const W=canvas.clientWidth,H=canvas.clientHeight;
  if(!W||!H)return;
- const mobile=W<=625;
+ const mobile=mainButton.clientWidth>W*.9;
  const dpr=Math.min(3,Math.max(2,window.devicePixelRatio||1),3200/W);
  const w=Math.round(W*dpr),h=Math.round(H*dpr);
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
@@ -867,7 +902,7 @@ function plate(lens){
   const hy=ay/dpr+(bounds.top-button.top);
   target.style.width=(hx-parseFloat(getComputedStyle(target).left)+r/2)+'px';
   target.style.top=hy+'px';
-  anchor={pxPerNm:sc/dpr*27.68/27400000,x:ax/dpr+bounds.left-field.left,y:ay/dpr+bounds.top-field.top,ox:field.left-bounds.left,oy:field.top-bounds.top,roll:ang+PI/2,ct,r:r*.5};
+  anchor={mobile,pxPerNm:sc/dpr*27.68/27400000,x:ax/dpr+bounds.left-field.left,y:ay/dpr+bounds.top-field.top,ox:field.left-bounds.left,oy:field.top-bounds.top,roll:ang+PI/2,ct,r:r*.5};
   canvas.style.opacity='1';canvas.style.maskImage='none'
  }else{
   const mag=lens.ppn/anchor.pxPerNm;
@@ -1434,6 +1469,12 @@ function drawSkin(ctx,c,opacity){
  const {image,front,ww,hh,resolution:d,top,start,endX}=relief(c);
  ctx.save();ctx.translate(x,y);ctx.rotate(bank);
  const left=-ww*.5/d;
+ // Sample the visible rim so the first strand comes out of this exact
+ // contour even while the camera is still banking.
+ if(width<320)c.rim=u=>{
+  const i=Math.round((u-x)*d/cos(bank)+ww*.5);
+  return y+(u-x)*Math.tan(bank)+((front[i]??top)-top)/(d*cos(bank))
+ };
  ctx.globalAlpha=opacity;
  ctx.drawImage(image,left,-top/d,ww/d,hh/d);
  ctx.beginPath();
@@ -1447,8 +1488,62 @@ function drawSkin(ctx,c,opacity){
  ctx.restore();
 }
 
-// Surrounding material is a sectional illustration. Build the strokes for
-// nearby strands from the same repeating PET drawing as the focal strand.
+// The two neighbours are full PET models with distinct rotations about
+// single bonds. During the approach only magnification changes, so project
+// them once with the focal camera and cache the result in nm about the cut.
+// A phone can then move through all three strands without re-shading the
+// background atoms each frame.
+function adjacentPET(focus){
+ const sheet=document.createElement('canvas'),scale=60;
+ sheet.width=34*scale;sheet.height=9*scale;
+ const g=sheet.getContext('2d'),{s,w,h,ppn}=focus;
+ g.scale(scale,scale);g.translate(17,1);
+ function project(p){
+  const [u,v]=s.project(p);
+  const z=mv(s.view,sub(p,s.center))[2];
+  return [(u*w-focus.x)/ppn,((1-v)*h-focus.y)/ppn,s.dist*h/(s.fov*(s.dist-z)*ppn)]
+ }
+ function strand(phase,rotation,offset,opacity){
+  const xyz=bends(phase,extended).map(p=>plus(mv(rotation,p),offset));
+  const screen=xyz.map(project);
+  g.lineCap='round';g.strokeStyle='#95bee6';g.globalAlpha=opacity;
+  function rod(a,b,r){
+   g.lineWidth=(a[2]+b[2])*r;
+   g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()
+  }
+  for(const [i,j,type] of extended.links){
+   if(Math.abs(screen[i][0])>16)continue;
+   if(type===2||type===3){
+    const a=xyz[i],b=xyz[j],k=i-i%14+2;
+    const n=cross(sub(xyz[k+1],xyz[k]),sub(xyz[k+2],xyz[k]));
+    const d=mult(unit(cross(sub(b,a),n)),type===2?.17:.15);
+    rod(project(plus(a,d)),project(plus(b,d)),.108);
+    rod(project(sub(a,d)),project(sub(b,d)),.108)
+   }else rod(screen[i],screen[j],.19)
+  }
+  const order=screen.map(([x,y,k],i)=>({x,y,k,oxygen:extended.atoms[i].type===2}));
+  order.sort((a,b)=>a.k-b.k);
+  for(const {x,y,k,oxygen} of order){
+   if(Math.abs(x)>16||y>8)continue;
+   const r=k*(oxygen?.644:.59);
+   const tint=g.createRadialGradient(x-.31*r,y-.4*r,0,x,y,r);
+   tint.addColorStop(0,oxygen?'#ffdad3':'#f9fdff');
+   tint.addColorStop(.48,oxygen?'#f5776f':'#bbd9f1');
+   tint.addColorStop(1,oxygen?'#853551':'#4275a9');
+   g.fillStyle=tint;g.beginPath();g.arc(x,y,r,0,PI*2);g.fill()
+  }
+ }
+ strand(7,rot(rz(-2),rx(23),ry(6)),[-2.8,-15.4,-9.1],.45);
+ strand(6,rot(rz(1.4),rx(-34),ry(5)),[2.3,-6.65,-4.5],.69);
+ const edge=g.createLinearGradient(-16,0,16,0);
+ edge.addColorStop(0,'transparent');edge.addColorStop(.16,'black');
+ edge.addColorStop(.84,'black');edge.addColorStop(1,'transparent');
+ g.globalCompositeOperation='destination-in';g.globalAlpha=1;
+ g.fillStyle=edge;g.fillRect(-17,-1,34,9);
+ return sheet
+}
+
+// More distant material resolves from faint paths to sectional PET repeats.
 const neighbourhood=(()=>{
  const rows=[],base=pet.leaving-10;
  const repeat=pet.repeat*.1;
@@ -1468,7 +1563,7 @@ const neighbourhood=(()=>{
    const x=v*.62;
    const wobble=sin(x*.215+seed)+.78*cos(x*.1163+seed*1.83);
    const y=z+scale*(.85*sin(x*.89+seed*.2)+.52*sin(x*1.84+seed*.81)+1.13*wobble+.37*cos(.61*x-z*.432));
-   const dy=Math.max(.52+.12*sin(x*1.23),y);
+   const dy=Math.max(.7+.16*sin(x*1.23+seed),y);
    row.push([x+.49*scale*sin(x*.67+seed),dy])
   }
   rows.push({z,seed,m,u,k,j,r,strength,direction,row})
@@ -1525,6 +1620,16 @@ const neighbourhood=(()=>{
  function rowAt(plate){
   const {g,span,height,fineness}=plate;
   const item=rows[--plate.remaining],{row,z,strength}=item;
+  if(plate.remaining<2&&fineness){
+   if(!plate.remaining){
+    // A soft falloff separates the deeper layers from the two nearer strands.
+    const haze=g.createLinearGradient(0,.51,0,3.6);
+    haze.addColorStop(0,'transparent');haze.addColorStop(1,'black');
+    g.globalAlpha=1;g.globalCompositeOperation='destination-in';
+    g.fillStyle=haze;g.fillRect(-span*.5,0,span,height)
+   }
+   return
+  }
   const val=strength*(.34+.66*Math.max(0,1-z/height));
   const half=span*.5+1.9;
   const from=Math.max(0,Math.floor(128-half/.62-4)),to=Math.min(row.length-1,Math.ceil(128+half/.62+4));
@@ -1558,12 +1663,17 @@ const neighbourhood=(()=>{
   }
   return true
  }
+ function near(focus){
+  return focus.strands??=adjacentPET(focus)
+ }
  function draw(ctx,c){
   const {x,y,w,h,ppn,width,k,bank}=c;
-  const level=ease(Math.log(208),Math.log(84),Math.log(width));
-  const active=level*(1-ease(.30,.948,k));
-  if(active<.002)return;
-  while(prepare()){}
+  const level=ease(Math.log(215),Math.log(74),Math.log(width));
+  const active=level*(1-ease(.22,.815,k));
+  const neighbours=ease(.172,.39,k)*(1-ease(.585,.999,k));
+  if(active<.002&&neighbours<.002)return;
+  const count=width<28?3:width<65?2:1;
+  while(plates.length<count||plates[count-1].remaining)prepare();
   const mid=ease(65,30,width),small=ease(28,17,width);
   ctx.save();ctx.translate(x,y);ctx.rotate(bank);ctx.scale(ppn,ppn);
   for(const [plate,opacity] of [[plates[0],1-mid],[plates[1],mid*(1-small)],[plates[2],small]]){
@@ -1571,27 +1681,33 @@ const neighbourhood=(()=>{
    ctx.globalAlpha=active*opacity;
    ctx.drawImage(plate.sheet,-plate.span/2,0,plate.span,plate.height)
   }
+  if(neighbours>.002){
+   ctx.globalAlpha=neighbours;
+   ctx.drawImage(near(c.end),-17,-1,34,9)
+  }
   ctx.restore()
  }
  draw.prepare=prepare;
+ draw.near=near;
  return draw
 })();
 function drawPolymer(ctx,c,mol){
  const {w,h,k,x,y,bank,width,ppn}=c;
  neighbourhood(ctx,c);
  // This is the same focal backbone at successively higher resolution.
- const projected=mol||(width<138?movement(0,w/h,{wider:1/k}):null);
- const alpha=ease(137,59,width)*(1-ease(.145,.276,k));
- const match=ease(118,40,width),sx=x-.13*w;
- let px=-5,py=y;
+ const projected=mol||(width<155?movement(0,w/h,{wider:1/k}):null);
+ const match=ease(149,79,width),sx=x-.13*w;
+ c.pin=c.rim?.(sx)??y;
+ let px=-5,py=c.pin;
  if(projected&&k<.83){
   const line=[];
   for(let i=0;i<projected.chain.length;i+=14){
    const p=projected.project(projected.chain[i]);
-   const u=p[0]*w,v=lerp(y,(1-p[1])*h,match);
-   if(px<=sx&&u>=sx)c.pin=lerp(py,v,(sx-px)/(u-px));
+   const u=p[0]*w,v=lerp(c.rim?.(u)??y,(1-p[1])*h,match);
+   if(i>0&&px<=sx&&u>=sx)c.pin=lerp(py,v,(sx-px)/(u-px));
    line.push([u,v]);px=u;py=v
   }
+  const alpha=ease(154,77,width);
   if(alpha<.001)return;
   // Continue the distant backbone outside of its detailed central segment.
   // Match position and slope when the foreground atoms resolve.
@@ -1599,10 +1715,14 @@ function drawPolymer(ctx,c,mol){
    const a=line[i],b=line[j];
    return a[1]+(edge-a[0])*(a[1]-b[1])/(a[0]-b[0]);
   };
-  if(line[0][0]>-4)line.unshift([-5,extension(0,1,-5)]);
   const last=line.length-1;
-  if(line[last][0]<w+4)line.push([w+5,extension(last,last-1,w+5)]);
   ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle='#cceaff';ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=Math.max(1.1,ppn*.12);
+  // Keep the chain continuous to the edges as its middle resolves.
+  ctx.beginPath();
+  if(line[0][0]>-4){ctx.moveTo(-5,extension(0,1,-5));ctx.lineTo(...line[0])}
+  if(line[last][0]<w+4){ctx.moveTo(...line[last]);ctx.lineTo(w+5,extension(last,last-1,w+5))}
+  ctx.stroke();
+  ctx.globalAlpha=alpha*(1-ease(.166,.292,k));
   ctx.beginPath();ctx.moveTo(...line[0]);
   for(let i=1;i<line.length;i++)ctx.lineTo(...line[i]);
   ctx.stroke();ctx.restore()
@@ -1617,8 +1737,8 @@ const surface=skin.getContext('2d',{willReadFrequently:true}),gauge=scalebar.get
 let lastShape=null,scaleShown='',stopName='';
 // Normalized log magnification. Leave more time around the neck and the
 // molecular plane than in the long stretch of nearly featureless material.
-const flyTime=5.2;
-const stops=[[0,0,0],[1.14,.195,.27],[3.32,.828,.21],[4.02,.931,.116],[flyTime,1,0]];
+const flyTime=4.7;
+const stops=[[0,0,0],[1.10,.192,.293],[2.81,.826,.22],[3.52,.931,.116],[flyTime,1,0]];
 function fraction(t){
  const i=stops.findIndex(p=>p[0]>=t);
  if(i<0)return 1;
@@ -1643,12 +1763,12 @@ function plane(w,h){
 function lensAt(t,w,h){
  const end=plane(w,h);
  // Reduced motion shows a series of static fields at the same scale points.
- const clock=reduce.matches?[0,1.65,3.62,flyTime][Math.min(3,Math.floor(t/1.3))]:t;
+ const clock=reduce.matches?[0,1.49,3.28,flyTime][Math.floor(t*4/flyTime)]:t;
  const f=fraction(clock),ppn=mixRoot(anchor.pxPerNm,end.ppn,f);
  const k=ppn/end.ppn,level=log10(ppn/anchor.pxPerNm),width=w/ppn;
  const flatten=ease(.01,1.12,level);
- let bank=-anchor.roll*(1-flatten)-.15*flatten;
- bank+=.285*ease(1.25,3.41,level)-.215*ease(3.72,5.13,level);
+ let bank=-anchor.roll*(1-flatten)-.122*flatten;
+ bank+=.184*ease(1.25,3.41,level)-.097*ease(3.72,5.13,level);
  bank*=1-ease(5.33,6.15,level);
  const focus=ease(0,1.11,level);
  const x=lerp(anchor.x,w*.5+(end.x-.5*w)*k,focus);
@@ -1668,7 +1788,7 @@ function scaleAt(ppn){
  const exponent=Math.floor(log10(maxBar/ppn)+.047);
  const current=10**exponent,length=ppn*current;
  const tick=Math.log10(length/maxBar);
- const change=ease(-.055,.047,tick),leftSide=canvas.clientWidth>625;
+ const change=ease(-.055,.047,tick),leftSide=!anchor.mobile;
  const sign=leftSide?1:-1,base=leftSide?0:w;
  gauge.save();gauge.scale(d,d);
  gauge.font='500 14px PZDrawing, Arial, sans-serif';
@@ -1701,7 +1821,7 @@ function paintLead(ctx,lens){
   ctx.fillStyle='#043477';ctx.beginPath();ctx.arc(x,y,r,0,PI*2);ctx.fill();ctx.stroke();
   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,2.55,0,PI*2);ctx.fill();ctx.restore()
  }
- const pre=level<4.8,light=pre?ease(1.1,1.55,level)*(1-ease(4.25,4.78,level)):ease(5.48,5.88,level)*(1-ease(6.61,6.77,level));
+ const pre=level<5.31,light=pre?ease(1.1,1.55,level)*(1-ease(4.68,5.31,level)):ease(5.53,5.9,level)*(1-ease(.5,.8,lens.k));
  if(light<=.002)return;
  ctx.save();
  const a=Math.max(14,Math.min(w*.042,18));
@@ -1728,7 +1848,7 @@ function zoomFrame(time,w,h,force){
  const etching=1-ease(1.25,1.66,level);
  canvas.style.opacity=etching;
  if(etching>0){
-  if(canvas.clientWidth>625){
+  if(!anchor.mobile){
    const stop=100*ease(.015,.47,level);
    canvas.style.maskImage='linear-gradient(to right,rgba(0,0,0,'+(1-stop/100)+') 48%,black 56%)'
   }else{
@@ -1737,7 +1857,7 @@ function zoomFrame(time,w,h,force){
   }
   plate(c)
  }
- const focus=ease(.077,.275,k);
+ const focus=ease(.131,.277,k);
  film.style.opacity=focus;
  let mol=null;
  if(k>.058){
@@ -1745,7 +1865,7 @@ function zoomFrame(time,w,h,force){
   if(focus>0)reaction(mol,w,h,running&&!reduce.matches);
  }
  surface.save();surface.scale(W/w,H/h);
- const tilt=ease(1.05,1.63,level)*(1-ease(5.84,6.4,level));
+ const tilt=ease(1.05,1.63,level)*(1-ease(5.58,6.18,level));
  if(tilt>.0001)drawSkin(surface,c,tilt);
  if(width<350)drawPolymer(surface,c,mol);
  paintLead(surface,c);
@@ -1753,9 +1873,10 @@ function zoomFrame(time,w,h,force){
  const title=width>120?'Bottle surface':width>28?'Packed PET chains':'PETase above the PET chain';
  if(stopName!==title){status.textContent=title;stopName=title}
  if(running&&!reduce.matches){
-  if(time>.06&&time<3.38)relief.prepare(time);
-  if(time>.35&&time<3.35){neighbourhood.prepare();neighbourhood.prepare()}
-  if(time>.85&&time<3.5)reaction.ready()
+  if(time>.06&&time<3.15)relief.prepare(time*1.18);
+  if(time>.35&&time<3){neighbourhood.prepare();neighbourhood.prepare()}
+  if(time>1.65&&time<3.28)neighbourhood.near(c.end);
+  if(time>.85&&time<3.1)reaction.ready()
  }
 }
 function clearLens(){
@@ -1774,11 +1895,13 @@ fetch('/assets/petase-surface-6eqe.bin',{priority:'low'}).then(r=>{
  if(started&&!running)show()
 }).catch(err=>console.warn('Using the reference ribbon alone.',err));
 
-const pace=[[0,0],[1.05,2.39],[1.70,3.89],[2.37,4.02],[3.05,5.8],[3.70,6.95],[4.05,7.57],[4.65,8.87],[5.15,9.83],[6.40,14.95]];
+// Wall-clock seconds after arrival, then scene time. Allow one second
+// to read the highlighted bond before the two halves begin separating.
+const pace=[[0,0],[1.05,2.39],[1.70,3.89],[2.37,4.02],[3.08,5.82],[4.15,7.1],[4.56,7.88],[5.2,9.07],[5.65,9.95],[6.90,14.95]];
 const total=flyTime+pace.at(-1)[0];
 let elapsed=0,running=false,frame=0,last=0,started=false,oldKey=-1;
 function phaseAt(t){
- if(reduce.matches)return t<1.25?.36:t<2.87?3.97:t<4.57?6.25:14.95;
+ if(reduce.matches)return t<1.25?.36:t<2.87?3.97:t<4.15?6.25:t<5.5?7.94:14.95;
  if(t>=pace.at(-1)[0])return pace.at(-1)[1];
  let k=1;
  while(t>pace[k][0])k++;
@@ -1794,6 +1917,8 @@ function show(force=true){
  if(elapsed<flyTime){zoomFrame(elapsed,w,h,force);return}
  const t=phaseAt(elapsed-flyTime);
  if(t===oldKey&&!force)return;
+ const caption=t<2.76?'PETase above the PET chain':t<7.1?'PETase targets an ester bond in the chain.':t<12.6?'PETase cuts the bond. The two ends move apart.':'One PET chain has split into two shorter chains.';
+ if(stopName!==caption){status.textContent=caption;stopName=caption}
  if(oldKey<0||force)clearLens();
  oldKey=t;
  const s=movement(t,w/h);
@@ -1827,7 +1952,6 @@ function tick(now){
  last=now;
  if(elapsed>=total){
   pause();
-  status.textContent='One PET chain has split into two shorter chains.';
   return
  }
  show(false);
