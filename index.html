@@ -4,15 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Plastizyme | Enzymatic PET recycling</title>
-    <meta name="description" content="We design enzymes to break down PET plastic. Explore how PETase works and how the material and reaction conditions affect its performance.">
+    <meta name="description" content="Plastizyme designs enzymes to break down PET in packaging and textiles. See how PETase cuts a polymer chain and how we compare enzyme designs.">
     <link rel="canonical" href="https://plastizyme.com/">
     <meta name="theme-color" content="#043477">
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="preload" href="/assets/barlow-medium.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/assets/petase-6eqe.bin" as="fetch" crossorigin>
-    <link rel="stylesheet" href="/assets/plastizyme.css?v=cut-2">
+    <link rel="stylesheet" href="/assets/plastizyme.css?v=research-1">
     <script defer src="/assets/plastizyme.js?v=scale-1"></script>
-    <script defer src="/assets/petase.js?v=cut-2"></script>
+    <script defer src="/assets/petase.js?v=research-1"></script>
     <script defer src="/assets/updates.js"></script>
     <script defer src="https://cloud.umami.is/script.js" data-website-id="4d47269d-daba-4d2b-aafe-815d96da0fb3"></script>
     <noscript>
@@ -42,7 +42,10 @@
 <div class="p-plate" id="main" tabindex="-1">
  <div class="p-type">
   <h1 id="p-hero-title">Enzymatic<br>PET recycling</h1>
-  <p class="p-deck">We design enzymes to cut the long molecular chains in PET plastic.</p>
+  <p class="p-deck">
+   <span>We design enzymes to break down PET, the polyester used in bottles, packaging and textiles.</span>
+   <span class="p-outcome">One cut makes two shorter chains. How much material can we recover, and how fast?</span>
+  </p>
  </div>
  <canvas class="glass" role="img" aria-label="A line drawing of a PET bottle, from its shoulder to its threaded neck."></canvas>
  <button type="button" class="p-cut" hidden aria-label="Look inside the bottle. Zoom from the PET surface to one enzyme cutting a chain.">
@@ -64,31 +67,51 @@
 <main class="p-flow">
  <div class="p-content" data-content="research" id="p-research">
   <section class="answer">
-   <h2 class="question">How we design PETase</h2>
-   <p class="answer-copy">We use AI models to estimate how a change in PETase’s sequence affects its shape and stability. Performance also depends on the PET material, temperature and pH.</p>
+   <h2 class="question">Engineering <span>PET-degrading</span> enzymes</h2>
+   <div class="answer-copy">
+    <p>We combine protein language models, structural analysis and stability predictions to compare enzyme designs.</p>
+    <p>The same enzyme can break down PET film and polyester fiber at different rates. Chain packing, temperature and pH all affect the result.</p>
+   </div>
+   <a class="p-credit" href="https://www.rcsb.org/structure/6EQE">PETase structure · PDB 6EQE</a>
   </section>
   <div class="p-sheet">
-   <button type="button" class="p-toggle cursor-interaction" aria-expanded="false" aria-controls="p-work"><span>For recyclers</span><span class="p-sign" aria-hidden="true"></span></button>
+   <button type="button" class="p-toggle cursor-interaction" aria-expanded="false" aria-controls="p-work"><span>PET materials and processing conditions</span><span class="p-sign" aria-hidden="true"></span></button>
    <div class="p-panel" id="p-work" hidden>
-    <div><h3>PET substrate</h3><p>PETase works at the surface of the plastic. How tightly the polymer chains are packed affects which bonds the enzyme can reach.</p></div>
-    <div><h3>Reaction conditions</h3><p>Temperature and pH affect both the rate of PET breakdown and how long the enzyme stays active.</p></div>
+    <div>
+     <h3>Access to the polymer</h3>
+     <p>A polyester fiber and a film can share the same chemistry yet break down at different rates. The exposed surface area, the degree of crystallinity and the freedom of the chains to move all affect which bonds an enzyme can reach.</p>
+     <p class="p-note"><a href="https://doi.org/10.1049/enb2.12018">Review of PET properties and enzyme activity</a>, <cite>Engineering Biology</cite> (2022).</p>
+    </div>
+    <div>
+     <h3>Rate and recovery</h3>
+     <p>Temperature and pH affect how quickly an enzyme acts and how long it stays active. Early cuts can shorten chains while releasing very little soluble material.</p>
+     <p>For a recycler, the useful comparison is how much of the same PET each process converts into recoverable products in a given time.</p>
+     <p class="p-note"><a href="https://pubmed.ncbi.nlm.nih.gov/38252197/">Crystallinity and reaction rates</a>, <cite>ChemSusChem</cite> (2024).</p>
+    </div>
    </div>
   </div>
   <div class="p-sheet">
-   <button type="button" class="p-toggle cursor-interaction" aria-expanded="false" aria-controls="p-study"><span>About the science</span><span class="p-sign" aria-hidden="true"></span></button>
+   <button type="button" class="p-toggle cursor-interaction" aria-expanded="false" aria-controls="p-study"><span>Enzyme design and molecular modeling</span><span class="p-sign" aria-hidden="true"></span></button>
    <div class="p-panel" id="p-study" hidden>
-    <div><h3>PET hydrolysis</h3><p>PETase uses water to break ester bonds in polyethylene terephthalate (PET). Chemists call this reaction hydrolysis.</p><p>The crystal structure of <i>Ideonella sakaiensis</i> PETase gives us the enzyme’s shape, its folds and the positions of its atoms. The PET chain is a model. The bottle texture, motion and timing are illustrative.</p><p class="p-note">Austin et al., <cite>PNAS</cite> (2018), <a href="https://www.rcsb.org/structure/6EQE">PDB 6EQE</a>.<br><a href="https://doi.org/10.1038/s41467-018-02881-1">Joo et al., <cite>Nature Communications</cite> (2018)</a>.<br><a href="https://doi.org/10.1126/science.aad6359">Yoshida et al., <cite>Science</cite> (2016)</a>.</p><p class="p-note"><a href="https://www.youtube.com/watch?v=nWfBvRm4640">Watch PHL7 break down PET</a>. This Leipzig University demonstration uses a different enzyme. Plastizyme has no affiliation with the researchers.</p></div>
-    <div><h3>How we compare enzyme designs</h3><p>We compare a proposed change with the amino acid already in place. Models such as ESM learn patterns in protein sequences. SolubleMPNN draws on soluble proteins to assess how well a sequence fits a particular shape.</p><p>ThermoMPNN estimates how a change could affect protein stability. Measuring activity on PET tells us whether the enzyme breaks down the material faster.</p>
+    <div><h3>Inside the illustration</h3>
+     <p>PETase uses water to split an ester bond in a chain of polyethylene terephthalate (PET). This reaction is called hydrolysis.</p>
+     <p>The enzyme shown above comes from the 0.92 Å X-ray structure of <i>Ideonella sakaiensis</i> PETase. The PET chain is a molecular model. The bottle surface, motion and timing are illustrative.</p>
+     <p class="p-note"><a href="https://doi.org/10.1073/pnas.1718804115">Austin et al., <cite>PNAS</cite> (2018)</a> · <a href="https://www.rcsb.org/structure/6EQE">PDB 6EQE</a>.<br><a href="https://doi.org/10.1038/s41467-018-02881-1">Joo et al., <cite>Nature Communications</cite> (2018)</a>.<br><a href="https://doi.org/10.1126/science.aad6359">Yoshida et al., <cite>Science</cite> (2016)</a>.</p>
+    </div>
+    <div><h3>How AI informs the comparison</h3>
+     <p>We compare a proposed substitution with the amino acid already in place. ESM evaluates the change in the context of the protein sequence. SolubleMPNN considers how well a sequence fits a given three-dimensional structure.</p>
+     <p>ThermoMPNN estimates the effect on protein stability. A more stable enzyme can still act slowly on PET, so activity on the material is a separate measurement.</p>
      <p class="p-note"><a href="https://doi.org/10.1073/pnas.2016239118">Rives et al., <cite>PNAS</cite> (2021)</a>.<br><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10861915/">Dieckhaus et al., <cite>PNAS</cite> (2024)</a>.<br><a href="https://doi.org/10.1038/s43588-026-01010-z">Hou et al., <cite>Nature Computational Science</cite> (2026)</a>.</p>
     </div>
    </div>
   </div>
   <div class="p-sheet">
-   <button type="button" class="p-toggle cursor-interaction" aria-expanded="false" aria-controls="p-evidence"><span>Published PETase results</span><span class="p-sign" aria-hidden="true"></span></button>
+   <button type="button" class="p-toggle cursor-interaction" aria-expanded="false" aria-controls="p-evidence"><span>What published research shows</span><span class="p-sign" aria-hidden="true"></span></button>
    <div class="p-panel" id="p-evidence" hidden>
     <div>
-     <h3>Z1-PETase and 4p</h3>
-     <p>Lee and colleagues compared two versions of PETase. Each result describes the complete enzyme under the conditions of their study.</p>
+     <h3>Enzyme yield and activity</h3>
+     <p>Lee and colleagues obtained 20 times as much soluble protein with Z1-PETase as with the earlier 4p design. At 40 °C, activity increased by 30%.</p>
+     <p>Yield tells us how much soluble enzyme the researchers could produce. Activity describes how quickly it acted under the study conditions.</p>
      <p class="p-note"><a href="https://doi.org/10.1016/j.jhazmat.2023.132297">Lee et al., <cite>Journal of Hazardous Materials</cite> (2023)</a>.</p>
     </div>
     <div class="results">
@@ -96,8 +119,9 @@
      <dl>
       <div><dt>Activity at 40 °C</dt><dd>30% higher</dd></div>
       <div><dt>Thermal stability (T<sub>mD</sub>)</dt><dd>11 °C higher</dd></div>
-      <div><dt>Soluble protein yield</dt><dd>20 times as much</dd></div>
+      <div><dt>Soluble protein yield</dt><dd>20×</dd></div>
      </dl>
+     <p class="p-note p-video"><a href="https://www.youtube.com/watch?v=nWfBvRm4640">Watch PHL7 break down PET</a> in a separate demonstration by Leipzig University using a different enzyme.</p>
     </div>
    </div>
   </div>
@@ -107,7 +131,7 @@
 <div class="p-footer">
  <div>
   <h2 class="p-invite"><a href="mailto:hello@plastizyme.com?subject=Inquiry&amp;body=Hello,%20I%20would%20like%20to%20learn%20more%20about%20Plastizyme.">Discuss a PET recycling project</a></h2>
-  <p class="p-contact-note">Tell us about your PET feedstock, operating conditions and performance targets.</p>
+  <p class="p-contact-note">Tell us about your PET feedstock, the process you use today and the result that would make a difference.</p>
  </div>
  <div class="p-mail">
   <a class="p-address" href="mailto:hello@plastizyme.com?subject=Inquiry&amp;body=Hello,%20I%20would%20like%20to%20learn%20more%20about%20Plastizyme." dir="ltr">hello@plastizyme.com</a>
@@ -119,7 +143,6 @@
    <div>
     <nav aria-label="Project links">
       <span id="learn-more"><button type="button" id="learn-more-btn" aria-haspopup="dialog" aria-controls="popup">Get email updates</button></span>
-      <a id="Kickstarter" href="https://www.kickstarter.com/projects/plastizyme/help-us-build-a-diy-plastic-degrading-enzyme-kit-prototype" rel="noopener noreferrer">DIY kit on Kickstarter</a>
     </nav>
     <span>4030 Wake Forest Road, Ste 349, Raleigh, NC 27609</span>
    </div>

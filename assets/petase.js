@@ -1939,6 +1939,7 @@ function show(force=true){
 }
 function title(){
  const label=running?'Pause':elapsed>=total?'Replay':'Continue';
+ panel.toggleAttribute('data-complete',elapsed>=total);
  control.textContent=label;
  mainButton.setAttribute('aria-label',label+' the PETase illustration')
 }

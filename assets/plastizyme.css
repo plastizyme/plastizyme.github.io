@@ -378,6 +378,29 @@ body{margin:0}
   #plastizyme-inside .is-home .p-cut .p-scale{inset:auto auto 2px calc(-76.55% + 74px);width:152px}
  }
 }
+/* Both messages reserve the same space so the camera stays still at replay. */
+#plastizyme-inside .is-home .p-deck{display:grid}
+#plastizyme-inside .is-home .p-deck span{grid-area:1/1}
+#plastizyme-inside .is-home .p-plate:not([data-complete]) .p-outcome,
+#plastizyme-inside .is-home [data-complete] .p-deck span:first-child{visibility:hidden}
+#p-research .answer{align-items:start;grid-template-rows:auto 1fr}
+#p-research .question span{white-space:nowrap}
+#p-research .p-video{margin-top:1em}
+@container(min-width:626px){
+ #p-research .answer .question{font-size:clamp(23px,3.55cqw,51px)}
+}
+#p-research .answer-copy{grid-column:2;grid-row:1/3}
+#p-research .answer-copy p+p{margin-top:.62em}
+#p-research .p-credit{color:var(--ocean);font-size:clamp(14px,1.4cqw,16px);display:flex;align-items:center;min-height:44px;justify-self:start;margin-top:5px}
+#p-research .p-sheet>.p-toggle{white-space:normal;text-align:left;line-height:1.3;padding-block:13px}
+@container(max-width:625px){
+ #p-research .answer-copy{grid-area:auto}
+ #p-research .answer .p-credit{margin:-7px 0 -13px}
+ #p-research .answer .question{font-size:clamp(24px,7.75cqw,36px);text-wrap:balance}
+}
+@container(max-width:350px){
+ #p-research .p-sheet>.p-toggle{font-size:14px}
+}
 /* High School Challenge. The example and the optional sequence viewer share a model. */
 #plastizyme-inside .is-school .p-plate{display:grid;grid-template-columns:48% 52%;min-height:0}
 #plastizyme-inside .is-school .p-type{padding-block:clamp(27px,4.3cqw,57px) clamp(14px,3.5cqw,54px)}
