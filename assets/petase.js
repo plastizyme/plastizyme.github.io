@@ -48,8 +48,8 @@
   });
   function deepLink() {
     const hash = location.hash.toLowerCase();
-    if (hash === '#petase' || hash === '#ai' || hash === '#bottle') {
-      select(hash === '#petase' ? 'enzyme' : hash.slice(1) === 'ai' ? 'model' : 'bottle');
+    if (hash === '#petase' || hash === '#ai' || hash === '#bottle' || hash === '#active-site') {
+      select(hash === '#petase' ? 'enzyme' : hash === '#ai' ? 'model' : hash === '#active-site' ? 'site' : 'bottle');
       window.scrollTo(0,0);
     }
   }
@@ -243,6 +243,7 @@ void project(vec3 pt){
   const ribbonVS=vsStart+`
 layout(location=0) in vec3 pt;
 layout(location=1) in vec4 enc;
+layout(location=2) in vec2 highlight;
 uniform mat3 frame;uniform vec3 shift;
 out vec3 N;out vec4 material;out float ambient;out vec2 st;
 void main(){
@@ -252,7 +253,7 @@ void main(){
   N=view*frame*normalize(a);
   float kind=(enc.w*255.-127.)/127.;
   ambient=enc.z;
-  material=vec4(0.,kind,0.,0.);
+  material=vec4(0.,kind,highlight);
   int j=gl_VertexID%16;
   st=vec2(float(min(abs(j-4),min(abs(j-12),abs(j+4)))),float(gl_VertexID/16));
   project(frame*(pt/720.)+shift);
@@ -295,6 +296,7 @@ in vec4 material;
 in vec2 st;
 in float ambient;
 uniform vec4 cam;uniform vec4 mood;
+uniform vec3 accent;
 out vec4 col;
 float sat(float x){return clamp(x,0.,1.);}
 float gls(float x,float n){return pow(max(x,0.),n);}
@@ -336,11 +338,12 @@ void main(){
     c+=glint*(.45*gls(dot(r,normalize(vec3(-.973,-.04,-.345))),41.)+.17*gls(dot(r,normalize(vec3(-.82,.24,.54))),37.))*ao;
     float recess=mood.y*(.26+.42*smoothstep(1.,7.8,behind));
     c=mix(c,vec3(.022,.117,.287),min(.87,.0062*behind+recess));
-    float selected=1.-smoothstep(.047,.055,abs((st.y/2376.)-mood.z));
+    float selected=material.z;
     vec3 field=mix(vec3(.026,.179,.414),vec3(.52,.764,.999),.075+.755*(c.r+c.g+c.b)/3.);
     field+=vec3(.22,.24,.35)*fres*.85+vec3(.22,.58,1.)*gls(1.-abs(st.x-3.4)*.57,3.)*.28;
     vec3 ribbonWhite=mix(vec3(.78,.912,.989),vec3(1.),clamp(dot(n,key)*.85+.42,.02,1.));
-    c=mix(c,mix(field,ribbonWhite,selected),mood.w);
+    vec3 marked=accent*(.68+.4*K)+vec3(.17,.19,.20)*fres;
+    c=mix(c,mix(field,mix(ribbonWhite,marked,material.w),selected),mood.w);
   }else{
     bool bond=st.y>.0001;
     if(bond)ao*=.65+.35*smoothstep(.06,.43,min(st.x,1.-st.x));
@@ -351,6 +354,7 @@ void main(){
     if(m>3.5&&m<4.5){tint=vec3(.115,.816,1.);shade=vec3(.018,.187,.525);}
     if(m>4.5&&m<5.5){tint=vec3(.95,.99,1.);shade=vec3(.074,.34,.7);}
     if(m>5.5&&m<6.5){tint=vec3(.22,.48,.88);shade=vec3(.017,.08,.26);}
+    if(m>6.5){tint=vec3(1.,.78,.23);shade=vec3(.56,.26,.02);}
     c=mix(shade,tint,.107+pow(K,.83)*.879);
     c+=vec3(.04,.131,.28)*F+vec3(.70,.87,1.)*(.74*E+.53*strip+.39*base);
     float spec=gls(dot(r,key),53.);
@@ -407,7 +411,7 @@ void main(){
       gl.attachShader(pr,sh);gl.deleteShader(sh)
     }
     gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));
-    const uniforms={};for(let k of ['cam','view','center','mood','shift','frame','flare'])uniforms[k]=gl.getUniformLocation(pr,k);
+    const uniforms={};for(let k of ['cam','view','center','mood','shift','frame','flare','accent'])uniforms[k]=gl.getUniformLocation(pr,k);
     return [pr,uniforms];
   }
   const back=compile(triVS,bgFS), ribbon=compile(ribbonVS,shadeFS), body=compile(geomVS,shadeFS), render=compile(triVS,renderFS.replaceAll('__TAPS__',String(config.taps||12)));
@@ -423,13 +427,15 @@ void main(){
     const n=foldShape.n*foldShape.sides;const ring=foldShape.sides;
     buf(data);
     attr(0,3,gl.SHORT,false,10,0);attr(1,4,gl.UNSIGNED_BYTE,true,10,6);
+    const tint=buf(n*2);
+    attr(2,2,gl.UNSIGNED_BYTE,true,2,0);
     const idx=[];
     for(let i=ring;i<n;i++){
       let j=(i+1)%ring===0?i-ring+1:i+1;
       idx.push(i,j-ring,j,i,i-ring,j-ring)
     }
     element(idx);gl.bindVertexArray(null);
-    return {obj,n:idx.length};
+    return {obj,n:idx.length,tint};
   }
   const fold=makeFold();
   function mesh(ball,lon,lat){
@@ -479,13 +485,21 @@ void main(){
     function apply([p,u]){
       gl.useProgram(p);
       gl.uniform4fv(u.cam,cam);gl.uniform4fv(u.mood,mood);
+      if(u.accent)gl.uniform3fv(u.accent,scene.accent||[1,1,1]);
       gl.uniformMatrix3fv(u.view,false,view);gl.uniform3fv(u.center,center);
       gl.uniformMatrix3fv(u.frame,false,frame);gl.uniform3fv(u.shift,shift);
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER,target);gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);
-    gl.clear(gl.DEPTH_BUFFER_BIT);apply(back);gl.bindVertexArray(null);gl.drawArrays(gl.TRIANGLES,0,3);
+    gl.clearColor(4/255,52/255,119/255,1);
+    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);apply(back);gl.bindVertexArray(null);gl.drawArrays(gl.TRIANGLES,0,3);
     gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);
-    apply(ribbon);gl.bindVertexArray(fold.obj);gl.drawElements(gl.TRIANGLES,fold.n,gl.UNSIGNED_SHORT,0);
+    apply(ribbon);gl.bindVertexArray(fold.obj);
+    if(scene.tint && scene.tint!==fold.last){
+      gl.bindBuffer(gl.ARRAY_BUFFER,fold.tint);
+      gl.bufferSubData(gl.ARRAY_BUFFER,0,scene.tint);
+      fold.last=scene.tint;
+    }
+    gl.drawElements(gl.TRIANGLES,fold.n,gl.UNSIGNED_SHORT,0);
     apply(body);
     for(let [m,data] of [[spheres,atoms],[tubes,rods]]){
       if(data.length===0)continue;
@@ -508,7 +522,8 @@ function createDrawing(canvas,shape,data){
   const ctx=canvas.getContext('2d',{alpha:false});
   const n=shape.sides*shape.n,ps=new Float32Array(n*7),ds=new DataView(data.buffer,data.byteOffset,data.byteLength);
   const view=new Float32Array(n*6);
-  let field,backdrop,depth;
+  const ocean=new Uint32Array(new Uint8Array([4,52,119,255]).buffer)[0];
+  let field,clear,depth;
   for(let i=0;i<n;i++){
     let o=i*10,j=i*7,a=data[o+6]/127.5-1,b=data[o+7]/127.5-1,c=1-Math.abs(a)-Math.abs(b);
     if(c<0){let tmp=a;a=(1-Math.abs(b))*Math.sign(a);b=(1-Math.abs(tmp))*Math.sign(b)}
@@ -519,9 +534,12 @@ function createDrawing(canvas,shape,data){
     const {view:v,frame,shift,center,dist,fov,zoom}=scene;
     if(w!==canvas.width||h!==canvas.height||!field){
       canvas.width=w;canvas.height=h;depth=new Float32Array(w*h);
-      ctx.fillStyle="#043477";ctx.fillRect(0,0,w,h);backdrop=ctx.getImageData(0,0,w,h);field=ctx.createImageData(w,h);
+      field=ctx.createImageData(w,h);
+      clear=new Uint32Array(field.data.buffer);
     }
-    let pixels=field.data;pixels.set(backdrop.data);depth.fill(-1000);
+    // Repaint the entire silhouette, including pixels uncovered by a turn.
+    clear.fill(ocean);
+    const pixels=field.data;depth.fill(-1000);
     const m=rot(v,frame),d=mv(v,sub(shift,center)),scale=h*dist/fov;
     for(let i=0;i<n;i+=2){
       const j=i*7,k=i*6,x=ps[j],y=ps[j+1],z=ps[j+2];
@@ -539,9 +557,13 @@ function createDrawing(canvas,shape,data){
       view[k+4]=16+(127+103*kind)*mul+glint*1.15;
       view[k+5]=43+219*mul+glint*1.33;
       if(scene.tone){
-        const active=1-ease(.047,.055,Math.abs(i/n-scene.light));
-        const cc=[32+mul*46+rim*46,80+mul*76+rim*62,154+mul*84+rim*41];
-        for(let v=0;v<3;v++)view[k+3+v]=lerp(view[k+3+v],lerp(cc[v],v===0?200+light*57:v===1?226+light*29:253,active),scene.tone)
+        const amount=scene.tint[i*2]/255,colour=scene.tint[i*2+1]/255;
+        const cc=[16+mul*62+rim*65,58+mul*101+rim*85,120+mul*119+rim*75];
+        for(let v=0;v<3;v++){
+          const white=v===0?170+light*85:v===1?207+light*48:253;
+          const bright=scene.accent[v]*(170+light*102)+rim*37;
+          view[k+3+v]=lerp(view[k+3+v],lerp(cc[v],lerp(white,bright,colour),amount),scene.tone)
+        }
       }
     }
     function tri(A,B,C){
@@ -569,7 +591,7 @@ function createDrawing(canvas,shape,data){
     }
     ctx.putImageData(field,0,0);
     const toScreen=q=>{let a=mv(v,sub(q,center)),f=scale/(dist-a[2]);return [w*.5+a[0]*f,h*.5-a[1]*f,f]};
-    const palette=[[],['#ffffff','#cfeafd','#3b648b'],['#ffb399','#ed3132','#671025'],['#f9ffff','#7198c3','#173963'],['#dbfeff','#12caff','#0a5aaa'],[],['#ebf9ff','#377fda','#12377d']];
+    const palette=[[],['#ffffff','#cfeafd','#3b648b'],['#ffb399','#ed3132','#671025'],['#f9ffff','#7198c3','#173963'],['#dbfeff','#12caff','#0a5aaa'],[],['#ebf9ff','#377fda','#12377d'],['#fff8cb','#ffd257','#92521c']];
     let balls=scene.atoms,bonds=scene.rods;
     for(let i=0;i<bonds.length;i+=12){
       let a=toScreen(bonds.slice(i,i+3)),b=toScreen(bonds.slice(i+4,i+7));
@@ -671,8 +693,46 @@ const home={title:$('h1').innerHTML,body:$('.p-deck').textContent};
 const scenes={
  bottle:home,
  enzyme:{title:'One cut in<br>a PET chain',body:'PETase breaks an ester bond, splitting one PET chain in two.',heading:'The active site',detail:'A short stretch of the PET chain fits into a groove on the surface of the enzyme. This brings an ester bond into the active site, where the reaction takes place.'},
- model:{title:'How AI reads<br>a protein',body:'A protein language model learns patterns in amino acid sequences.',heading:'Enzyme design',detail:'We compare the amino acid at a given position with possible replacements. The model’s scores help us prioritize substitutions that may improve PETase activity.'}
+ model:{title:'How we use AI',body:'We use different models to study the sequence, shape and stability of PETase.',heading:'Enzyme design',detail:'Two amino acids far apart along the chain can sit side by side in the folded enzyme. We consider both views when evaluating a change.'},
+ site:{title:'The active site',body:'Gold marks where PETase acts on a PET chain in the groove.',heading:'One cut in a PET chain',detail:'PETase uses water to split an ester bond. The result is two shorter pieces of the same chain.'}
 };
+const layers=$('.model-tabs'),note=$('.model-note'),feature=$('.feature-name'),description=$('.feature-copy'),watch=$('.watch');
+const hint=$('.chain-hint'),siteControl=$('.open-site'),report=$('#feature-update'),layerButtons=each('[data-layer]');
+const firstID=29,lastID=293,siteTime=3.97;
+// PDB 6EQE chain A, author numbering. Each interval has nine mesh rings.
+// Landmarks describe the reference fold (Joo et al. 2018, figs. 2–4).
+// No measured result or prediction is mapped onto a position.
+const notes=[
+ {id:87,name:'Tyr87',title:'PET binding',copy:'This amino acid helps hold part of the PET chain in the binding groove.'},
+ {id:160,name:'Ser160',title:'Active site',copy:'This serine helps split an ester bond in PET. Select Active site to see the reaction.',gold:true},
+ {id:203,name:'Cys203',title:'Heat stability',copy:'A sulfur bridge to Cys239 helps PETase hold its shape as it warms.'},
+ {id:280,name:'Arg280',title:'Groove edge',copy:'This position sits at the far end of the groove where a long PET chain can bind.'}
+];
+const gold=[1,.806,.285],coral=[1,.40,.32],neutral=[1,1,1];
+let mode='fold',amount=1,tween=0,reactionFromSite=false,announce=0,scrollTimer=0;
+const isSite=()=>current==='model'&&mode==='site';
+const position=()=>firstID-1+Number(range.value);
+const landmark=()=>notes.find(n=>n.id===position());
+const markerColor=n=>n?(n.gold?'#ffda74':'#ff9584'):'#fff';
+function describe(speak=false){
+ const activeSite=isSite(),id=position(),n=landmark(),tag=id>290;
+ const pos=n?n.name:'Position '+id;
+ const title=n?pos+' · '+n.title:tag?'Expression tag · '+id:pos;
+ const body=n?n.copy:tag?'This end of the crystal structure includes part of a tag used in the study.':
+  mode==='sequence'?'White follows the amino acids on either side of this position along the chain.':'White shows nearby parts of the folded protein. Follow them back to the chain below.';
+ if(feature.textContent!==title)feature.textContent=title;
+ const detail=activeSite?'Three amino acids meet here in the folded protein. Drag to turn the view.':body;
+ if(description.textContent!==detail)description.textContent=detail;
+ note.dataset.mark=activeSite||n?.gold?'gold':n?'paper':'plain';
+ note.dataset.active=activeSite?'yes':'no';
+ watch.hidden=!activeSite;
+ const value=title+', '+range.value+' of 265 positions shown';
+ if(range.getAttribute('aria-valuetext')!==value)range.setAttribute('aria-valuetext',value);
+ if(speak){
+  clearTimeout(announce);
+  announce=setTimeout(()=>{report.textContent=activeSite?detail:title+'. '+detail},220);
+ }
+}
 function cpu(){
  const el=surf.cloneNode(false);surf.replaceWith(el);surf=el;low=true;renderer=createDrawing(el,shape,bin);
 }
@@ -692,6 +752,37 @@ function centerline(t){
  for(let j=0;j<shape.sides;j++)for(let k=0;k<3;k++)p[k]+=buf.getInt16(10*(i+j)+2*k,true)/(720*shape.sides);
  return seamCache[q]=p
 }
+// Each cross section shares two weights: the local ribbon and the accent.
+// The 3D view uses distance on the displayed mesh, never a model score.
+const positions=Array.from({length:shape.n},(_,r)=>centerline(r/(shape.n-1)));
+let savedMarks,siteMarks;
+function colours(site=false){
+ const index=(position()-firstID)*9, key=index+':'+amount;
+ if(site&&siteMarks)return siteMarks;
+ if(!site&&savedMarks?.key===key)return savedMarks;
+ const n=landmark(),focus=positions[index];
+ const accent=site||n?.gold?gold:n?coral:neutral;
+ const tint=new Uint8Array(shape.n*shape.sides*2),levels=new Float32Array(shape.n);
+ for(let r=0;r<shape.n;r++){
+  let near,marked;
+  if(site){
+   const delta=Math.min(Math.abs(r-9*(160-firstID)),Math.abs(r-9*(206-firstID)),Math.abs(r-9*(237-firstID)));
+   near=1-ease(5,9,delta);marked=1;
+  }else{
+   const delta=Math.abs(r-index);
+   const p=positions[r],dx=p[0]-focus[0],dy=p[1]-focus[1],dz=p[2]-focus[2];
+   near=lerp(1-ease(92,106,delta),1-ease(9,11.5,Math.sqrt(dx*dx+dy*dy+dz*dz)),amount);
+   marked=n?1-ease(4.2,7,delta):0;
+  }
+  levels[r]=near;
+  if(near<=0)continue;
+  const a=Math.round(255*near),b=Math.round(255*marked);
+  for(let j=0,k=r*32;j<16;j++,k+=2){tint[k]=a;tint[k+1]=b}
+ }
+ const entry={key,tint,accent,levels};
+ if(site)siteMarks=entry;else savedMarks=entry;
+ return entry
+}
 function pivotBetween(a,b,u){
  if(u<=0)return a;
  if(u>=1)return b;
@@ -704,19 +795,29 @@ function pivotBetween(a,b,u){
 }
 function world(a,b,azimuth,fraction){
  if(!fraction){
-   const s=movement(phase(a),b);
+   const t=isSite()&&!smooth?.approach&&!reactionFromSite?siteTime:phase(a);
+   const s=movement(t,b);
    if(azimuth!==0)s.view=rot(ry(azimuth),s.view);
+   if(isSite()&&t<5.5){
+     Object.assign(s,colours(true));
+     s.tone=1-ease(siteTime,5.5,t);
+     tintArm(s,t);
+   }
    return s
  }
  const u=ease(0,.76,fraction),from=smooth?smooth.face:'model';
- const ref=[0,15,0],spin=rot(ry(azimuth),rx(2),ry(1));
+ const ref=[0,15,0],spin=rot(ry(smooth?.spin??azimuth),rx(2),ry(1));
  const goal=rot(spin,rz(-12),rx(-23),ry(142));
- const origin=mv(spin,[0,4.6,0]);
- const target=64*Math.max(1,1.03/b);
+ const origin=[0,6.3,0];
+ const target=68*Math.max(1,1.05/b);
  const s={view:rx(0),frame:goal,center:[0,0,0],shift:sub(origin,mv(goal,ref)),fov:target,dist:121,atoms:[],rods:[],point:[0,0,0,0],time:0,zoom:0,tone:ease(.14,.92,fraction),light:(Number(range.value)-1)/264};
+ const site=from==='site';
+ Object.assign(s,colours(site&&fraction<.54));
+ if(site)s.tone=1-.86*Math.sin(PI*fraction);
  if(u<1){
-   const base=movement(phase(from==='enzyme'?smooth.t:0),b);
-   const v=rot(ry(from==='enzyme'?smooth.az:0),base.view);
+   const base=movement(site?siteTime:phase(from==='enzyme'?smooth.t:0),b);
+   if(site)tintArm(base,siteTime);
+   const v=rot(ry(from==='enzyme'||site?smooth.az:0),base.view);
    const first=rot(v,base.frame);
    const pos=pt=>mv(v,sub(pt,base.center));
    const begin=pos(plus(mv(base.frame,ref),base.shift));
@@ -739,6 +840,41 @@ function world(a,b,azimuth,fraction){
  s.aim=p=>{const z=plus(mv(s.frame,p),s.shift),r=s.dist/(s.dist-z[2])/s.fov;return [.5+z[0]*r/b,.5-z[1]*r]};
  return s;
 }
+// Side-chain artwork in the same display coordinates as the 6EQE ribbon.
+const sideChains=[[[-6.567,-2.416,6.131],[-5.438,-1.385,6.183],[-4.629,-1.302,4.897],[-4.392,-2.364,4.265],[-4.243,-0.157,4.528]],[[-6.908,-0.208,2.212],[-6.116,-1.348,1.56],[-4.735,-0.99,1.104],[-3.76,-0.463,1.933],[-2.635,-0.33,1.242],[-2.85,-0.739,0.003],[-4.153,-1.153,-0.107]]];
+function tintArm(s,t){
+ const scale=1-ease(4.12,4.95,t);
+ if(scale<=0)return;
+ // The first two spheres are the ribbon ends. The side chain follows.
+ for(const k of [2,3])s.atoms[k*12+8]=7;
+ s.rods[8]=s.rods[20]=7;
+ sideChains.forEach((chain,i)=>{
+  const pts=chain.map(p=>plus(mv(s.frame,p),s.shift));
+  for(const a of pts.slice(1))s.atoms.push(...a,.315*scale,...a,1,7,0,0,0);
+  const links=i?[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,2]]:[[0,1],[1,2],[2,3],[2,4]];
+  for(const [a,b] of links)s.rods.push(...pts[a],.154*scale,...pts[b],1,7,0,0,0)
+ })
+}
+function markSite(s,w,h,d){
+ const z=mv(s.view,sub(s.targets.pin,s.center)),scale=h*s.dist/(s.dist-z[2])/s.fov;
+ const x=w/2+z[0]*scale,y=h/2-z[1]*scale;
+ const font=Math.max(14*d,Math.min(w*.043,h*.059));
+ draw.save();
+ draw.font='500 '+font+'px PZDrawing, Arial, sans-serif';
+ draw.textBaseline='middle';
+ draw.lineCap='round';draw.lineJoin='round';draw.lineWidth=1.15*d;
+ draw.strokeStyle=draw.fillStyle='#ffdb79';
+ draw.shadowBlur=4*d;draw.shadowColor='#032354';
+ const r=font*.52;
+ draw.beginPath();draw.arc(x,y,r,0,2*PI);draw.stroke();
+ const left=x>w*.54,sign=left?-1:1;
+ const textY=h*.84,textX=left?w*.12:w*.88;
+ draw.textAlign=left?'left':'right';
+ const stop=textX-sign*(draw.measureText('Active site').width+font*.42);
+ draw.beginPath();draw.moveTo(x+sign*r*.72,y+r*.72);
+ draw.lineTo(x+(stop-x)*.64,textY);draw.lineTo(stop,textY);draw.stroke();
+ draw.fillText('Active site',textX,textY);draw.restore()
+}
 function thread(s,w,h,d,f){
  const u=strip.offsetWidth,v=strip.offsetHeight,k=band.getContext('2d');
  const iw=Math.round(u*d),ih=Math.round(v*d);
@@ -747,8 +883,7 @@ function thread(s,w,h,d,f){
  const position=Number(range.value);
  // Positions refer to the displayed chain. The selector carries no prediction data.
  const tickX = i => 8 + (u-16)*i/264;
- range.setAttribute('aria-valuetext','Amino acid '+position+' of 265 in the displayed sequence');
- const mid=v*.49,lh=Math.min(v*.237,16),selected=s.light;
+ const mid=v*.47,lh=Math.min(v*.211,15),selected=s.light;
  const start=strip.offsetLeft,base=strip.offsetTop;
  const unfurl=ease(.32,.91,f),fade=ease(.67,.94,f),inkIn=ease(.72,1,f);
  if(unfurl<1&&f>.16){
@@ -769,33 +904,42 @@ function thread(s,w,h,d,f){
  for(let i=0;i<265;i++){
    const offset=Math.abs(i-(position-1)),major=i%10===0;
    const width=Math.max(1,Math.min(4,Math.round((u-16)*d/264*.46)));
-   const high=lh*(offset===0?1.16:offset<=13?.84:major?.69:.49)*fade;
-   k.fillStyle=offset<=13?'#ffffff':major?'#c8e6ff':'#91bae9';
+   const light=s.levels[i*9];
+   const high=lh*(offset===0?1.16:lerp(major?.65:.45,1.07,light))*fade;
+   k.fillStyle=light>.48?'#ffffff':major?'#c6e1ff':'#86afe0';
    k.fillRect(Math.round(tickX(i)*d-width/2)/d,mid-high,width/d,high*2)
  }
  const x=tickX(position-1);
+ const colour=markerColor(landmark());
  k.globalAlpha=inkIn;
+ for(const n of notes){
+  const xp=tickX(n.id-firstID),active=n.id===position+firstID-1;
+  k.fillStyle=markerColor(n);
+  k.fillRect(xp-1,mid-lh-2,2,2*lh+4);
+  const cy=mid+lh+5,r=active?4.65:3.15;
+  k.beginPath();
+  if(n.gold)k.arc(xp,cy,r,0,PI*2);
+  else{k.moveTo(xp,cy-r);k.lineTo(xp+r,cy);k.lineTo(xp,cy+r);k.lineTo(xp-r,cy);k.closePath()}
+  k.fill()
+ }
  // A fine rule connects one existing position to the corresponding point in the fold.
  k.strokeStyle='#043477';k.lineWidth=4.2;
  k.beginPath();k.moveTo(x,mid-lh-3);k.lineTo(x,mid+lh+4);k.stroke();
- k.strokeStyle='#fff';k.lineWidth=1.75;k.stroke();
- k.beginPath();k.arc(x,mid+lh+4,4.1,0,PI*2);k.fillStyle='#fff';k.fill();
+ k.strokeStyle=colour;k.lineWidth=2;k.stroke();
+ k.beginPath();k.arc(x,mid+lh+4,4.1,0,PI*2);k.fillStyle=colour;k.fill();
  const end=[(x+start)*d,(mid-lh-3+base)*d];
  const p=s.aim(centerline(selected)),from=[p[0]*w,p[1]*h];
  draw.save();draw.globalAlpha=.94*inkIn;draw.lineWidth=Math.max(d*.94,1);
  draw.shadowColor='#043477';draw.shadowBlur=d*2;
- draw.beginPath();draw.strokeStyle='rgba(233,250,255,.84)';
+ draw.beginPath();draw.strokeStyle=colour;
  draw.moveTo(...from);draw.lineTo(end[0],end[1]-d*12);draw.lineTo(...end);draw.stroke();
- draw.beginPath();
- for(let i=0;i<=95;i++){
-   const t=clamp(selected+(i/95*2-1)*13/264),q=s.aim(centerline(t));let x=q[0]*w,y=q[1]*h;
-   if(!i)draw.moveTo(x,y);else draw.lineTo(x,y)
+ draw.beginPath();draw.arc(...from,5*d,0,2*PI);draw.fillStyle=colour;draw.fill();draw.strokeStyle='#043477';draw.lineWidth=d*1.6;draw.stroke();
+ if(landmark()){
+   draw.beginPath();draw.arc(...from,8*d,0,2*PI);draw.strokeStyle=colour;draw.lineWidth=d;draw.stroke();
  }
- draw.lineWidth=d*1.24;draw.strokeStyle='rgba(255,255,255,.68)';draw.stroke();
- draw.beginPath();draw.arc(...from,4.2*d,0,2*PI);draw.fillStyle='white';draw.fill();draw.strokeStyle='#043477';draw.lineWidth=d*1.6;draw.stroke();
  draw.restore()
 }
-function paint(f=current==="model"?1:0){
+function paint(f=current==='model'&&!isSite()?1:0){
  if(!visible||current==='bottle'||!stage.clientWidth)return;
  ready();
  const w=stage.clientWidth,h=stage.clientHeight;
@@ -808,43 +952,66 @@ function paint(f=current==="model"?1:0){
  const W=Math.round(w*d),H=Math.round(h*d);
  if(ink.width!==W||ink.height!==H){ink.width=W;ink.height=H}
  draw.clearRect(0,0,W,H);
- if(current==='model'&&f>0)thread(scene,W,H,d,f);
+ if(isSite()){
+  if(f===0&&!smooth?.approach){
+   if(!reactionFromSite)markSite(scene,W,H,d);
+   else if(!az)annotate(draw,scene,W,H,w);
+  }
+ }
+ else if(current==='model'&&f>0)thread(scene,W,H,d,f);
  else if(az===0&&f===0)annotate(draw,scene,W,H,w);
  sync()
 }
+let watchAngle=0;
 function sync(){
  const model=current==='model',plain=current==='bottle',turned=Math.abs(az)>.15;
  const end=sec>=duration-.004;
- $('.p-tools').hidden=plain;
+ $('.p-tools').hidden=plain||model;
  move.hidden=model;reset.hidden=!turned;
  move.textContent=active?'Pause':end?'See it again':sec<.08?'See the cut':'Continue';
- tip.hidden=turned;tip.textContent=model?'Explore the sequence':'Drag to rotate';
- stage.setAttribute('aria-label',model?'Rotate the folded enzyme':active?'Pause the cut':end?'See the cut again':'Show the cut');
+ tip.hidden=turned||model;
+ if(isSite()){
+   const action=!reactionFromSite?'Watch the reaction':active?'Pause reaction':end?'Replay reaction':'Continue reaction';
+   if(watch.firstChild.nodeValue!==action)watch.firstChild.nodeValue=action;
+   watch.lastElementChild.hidden=active;
+   const lead=reactionFromSite?'PETase breaks an ester bond, splitting one PET chain in two.':scenes.site.body;
+   if($('.p-deck').textContent!==lead)$('.p-deck').textContent=lead;
+   const hint=!reactionFromSite?'Three amino acids meet here in the folded protein. Drag to turn the view.':end?'The chain has split in two. The enzyme can take part in another reaction.':'Follow one ester bond as PETase breaks the chain into two shorter pieces.';
+   if(description.textContent!==hint)description.textContent=hint;
+ }
+ stage.setAttribute('aria-label',model&&!reactionFromSite?turned?'Reset protein view':'Rotate the folded enzyme':active?'Pause the cut':end?'See the cut again':'Show the cut');
 }
 function halt(){
  clearTimeout(timer);timer=0;cancelAnimationFrame(raf);raf=0;last=0;active=false;smooth=null;
+ cancelAnimationFrame(tween);tween=0;
+ if(mode!=='site')amount=mode==='fold'?1:0;
 }
 function tick(now){
- if(!active||current!=='enzyme'||!visible)return;
+ if(!active||current!=='enzyme'&&!reactionFromSite||!visible)return;
  if(last)sec=Math.min(duration,sec+Math.min(198,now-last)*.00119);
  last=now;
+ if(watchAngle){
+  az=watchAngle*(1-ease(0,.65,sec-seconds(siteTime)));
+  if(!az)watchAngle=0
+ }
  if(sec>=duration)halt();
  paint();
  if(active)raf=requestAnimationFrame(tick);
 }
 function go(){
- halt();az=0;if(sec>=duration-.004)sec=0;
+ halt();watchAngle=0;az=0;
+ if(sec>=duration-.004){sec=0;reactionFromSite=false}
  active=true;sync();raf=requestAnimationFrame(tick)
 }
 function toggle(){
  if(current==='bottle')return;
- if(current==='model'){halt();az=Math.abs(az)>1?0:-27;paint();return}
- if(active){halt();paint()}else go();
+ if(isSite()&&reactionFromSite){watchReaction();return}
+ if(current==='model'){halt();az=Math.abs(az)>.15?0:-27;paint();return}
+ if(active){halt();paint()}else go()
 }
-function glide(from){
+function glide(from,entering){
  smooth=from;
- const entering=current==='model';
- const ms=entering?1510:775;
+ const ms=from.face==='site'?1050:entering?1360:775;
  let origin=0;
  function step(now){
    if(!smooth||!visible)return;
@@ -860,29 +1027,182 @@ function glide(from){
  }
  raf=requestAnimationFrame(step)
 }
-function choose(next,quiet=false){
- const previous=current,from={face:previous,t:sec,az};
- halt();drag=null;current=next;sec=0;az=0;
- const x=scenes[next];
+function setup(){
+ const site=isSite(),model=current==='model',plain=current==='bottle',explore=model&&!site;
+ const x=site?scenes.site:scenes[current];
  $('h1').innerHTML=x.title;$('.p-deck').textContent=x.body;
  $('#p-place').textContent=$('h1').innerText+' · '+x.body;
- atlas.dataset.face=next;top.dataset.look=next;
- atlas.classList.toggle('cursor-interaction',next==='bottle');
+ atlas.dataset.face=current;top.dataset.look=current;
+ atlas.classList.toggle('cursor-interaction',plain);
  $('.question').textContent=x.heading||heading;
  $('.answer-copy').textContent=x.detail||intro;
- strip.hidden=next!=='model';
- stage.disabled=next==='bottle';lens.hidden=next!=='bottle';
- $('.glass').setAttribute('aria-hidden',String(next!=='bottle'));
- for(const button of each('[data-look]'))if(button.tagName==='BUTTON')button.setAttribute('aria-pressed',String(button.dataset.look===next));
- surf.setAttribute('aria-label',next==='model'?'The dot marks the selected amino acid on PETase. White shows its neighbors in the sequence.':'PETase and a strand of PET. One bond breaks and the two ends separate.');
+ strip.hidden=hint.hidden=!explore;
+ layers.hidden=note.hidden=!model;
+ stage.disabled=plain;lens.hidden=!plain;
+ $('.glass').setAttribute('aria-hidden',String(!plain));
+ for(const button of each('.plate-index [data-look]'))button.setAttribute('aria-pressed',String(button.dataset.look===current));
+ for(const b of layerButtons)b.setAttribute('aria-pressed',String(mode===b.dataset.layer));
+ if(model)describe();
+ surf.setAttribute('aria-label',site?'The active site is marked in gold beside the PET chain.':model?'The marker links the folded protein to the strip below. White shows its neighbors '+(mode==='fold'?'in three dimensions.':'along the chain.'):'PETase and a strand of PET. One bond breaks and the two ends separate.');
  sync();
- if(next==='bottle')return;
- if(quiet||reduce.matches){paint();return}
- active=next==='enzyme';sync();
- if(next==='model'||previous==='model'){glide(from);return}
- paint();timer=setTimeout(()=>{if(active)go()},770);
 }
-range.addEventListener('input',()=>{halt();paint()});
+function choose(next){
+ const previous=current,wasSite=isSite(),wasModel=previous==='model'&&!wasSite;
+ const from={face:wasSite?(reactionFromSite?'enzyme':'site'):previous,t:sec,az,spin:wasModel?az:0};
+ const wantSite=next==='site';
+ halt();drag=null;tracking=null;sticky=wheelTarget=null;reactionFromSite=false;watchAngle=0;
+ clearTimeout(scrollTimer);clearTimeout(announce);
+ current=wantSite?'model':next;
+ if(wantSite)mode='site';
+ else if(mode==='site')mode=amount===0?'sequence':'fold';
+ sec=0;az=0;
+ setup();
+ if(current==='bottle')return;
+ if(reduce.matches){paint();return}
+ active=current==='enzyme';sync();
+ if(wantSite){
+   if(wasModel)glide({face:'site',az:0,spin:from.az},false);
+   else if(previous==='enzyme')openFromCut(from);
+   else paint();
+   return
+ }
+ if(next==='model'){glide(from,true);return}
+ if(wasModel){glide({face:'enzyme',az:0,t:0,spin:from.az},false);return}
+ paint();timer=setTimeout(()=>{if(active)go()},700)
+}
+function openFromCut(from){
+ // Pause at the approach to the cleavage. Never run a cut backwards.
+ if(phase(from.t)>=5.6){paint();return}
+ const start=performance.now(),t=seconds(siteTime);
+ smooth={face:'site'};
+ function step(now){
+  if(!smooth)return;
+  const k=ease(0,690,now-start);
+  sec=lerp(from.t,t,k);az=from.az*(1-k);
+  if(k>=1){smooth=null;az=0;sec=0;paint();return}
+  paint(0);raf=requestAnimationFrame(step)
+ }
+ smooth.approach=true;
+ raf=requestAnimationFrame(step);
+}
+function watchReaction(){
+ if(active){halt();paint();return}
+ const beginning=!reactionFromSite||sec>=duration-.004;
+ halt();drag=null;reactionFromSite=true;
+ if(beginning){
+  watchAngle=az;sec=seconds(siteTime)
+ }else{az=0;watchAngle=0}
+ active=true;
+ surf.setAttribute('aria-label','PETase splits one PET chain into two shorter pieces.');
+ paint(0);
+ raf=requestAnimationFrame(tick);
+}
+function changeLayer(to){
+ if(to===mode&&!smooth){
+  if(to==='site'&&reactionFromSite){halt();reactionFromSite=false;sec=az=0;setup();paint()}
+  return;
+ }
+ if(to==='site'){choose('site');return}
+ const wasSite=isSite(),startMix=amount,previous={face:reactionFromSite?'enzyme':'site',t:sec,az,spin:0};
+ halt();reactionFromSite=false;sec=0;mode=to;setup();
+ const goal=mode==='fold'?1:0;
+ if(wasSite||reduce.matches){
+  amount=goal;
+  if(wasSite)az=0;
+  if(wasSite&&!reduce.matches)glide(previous,true);
+  else paint();
+  return
+ }
+ const start=performance.now();
+ function step(t){
+  const u=ease(0,320,t-start);
+  amount=lerp(startMix,goal,u);paint();
+  if(u<1)tween=requestAnimationFrame(step)
+ }
+ tween=requestAnimationFrame(step)
+}
+for(const b of layerButtons)b.addEventListener('click',()=>changeLayer(b.dataset.layer));
+siteControl.addEventListener('click',()=>{choose('site');watch.focus({preventScroll:true})});
+watch.addEventListener('click',watchReaction);
+function stepFeature(direction){
+ const items=direction>0?notes:notes.slice().reverse();
+ const n=items.find(n=>direction*(n.id-position())>0)||items[0];
+ selectPosition(n.id,true)
+}
+$('.prev-feature').addEventListener('click',()=>stepFeature(-1));
+$('.next-feature').addEventListener('click',()=>stepFeature(1));
+// Arrow keys and screen readers retain access to every position.
+// Only horizontal gestures use the soft stops. The page keeps vertical panning.
+let tracking=null,sticky=null,wheelTarget=null,wheelAt=0;
+function selectPosition(value,speak=false){
+ if(current!=='model'||isSite())return;
+ halt();range.value=String(Math.round(value)-firstID+1);describe(speak);paint()
+}
+function magnet(x,speed,px){
+ const radius=Math.min(6,6.7/px);
+ if(sticky&&speed<.55&&Math.abs(sticky-x)*px<10&&Math.abs(sticky-x)<9)return sticky;
+ sticky=null;
+ if(speed>.43)return x;
+ const n=notes.find(n=>Math.abs(n.id-x)<radius);
+ if(n){sticky=n.id;return sticky}
+ return x
+}
+function scrub(e){
+ const b=range.getBoundingClientRect(),px=(b.width-16)/(lastID-firstID);
+ const target=firstID+clamp((e.clientX-b.left-8)/(b.width-16))*(lastID-firstID);
+ const dt=Math.max(1,e.timeStamp-tracking.lastT);
+ if(e.type==='pointermove'){
+  const velocity=Math.abs(e.clientX-tracking.lastX)/dt;
+  tracking.speed=velocity*.78+tracking.speed*.22;
+ }
+ tracking.lastX=e.clientX;tracking.lastT=e.timeStamp;
+ const snap=magnet(target,tracking.speed,px);
+ if(Math.round(snap)!==position()||smooth)selectPosition(snap)
+}
+// Pointer gestures belong to the strip. The native range remains keyboard
+// accessible without a second touch event overwriting the settled value.
+strip.addEventListener('click',e=>{if(e.target!==range)e.preventDefault()});
+strip.addEventListener('pointerdown',e=>{
+ if(e.button||!e.isPrimary)return;
+ e.preventDefault();
+ sticky=null;clearTimeout(scrollTimer);wheelTarget=null;
+ tracking={id:e.pointerId,lastX:e.clientX,lastY:e.clientY,lastT:e.timeStamp,speed:0,pending:e.pointerType==='touch'};
+ strip.setPointerCapture(e.pointerId);
+ if(!tracking.pending){range.focus({preventScroll:true});scrub(e)}
+});
+strip.addEventListener('pointermove',e=>{
+ if(!tracking||tracking.id!==e.pointerId)return;
+ if(tracking.pending){
+   const dx=Math.abs(e.clientX-tracking.lastX),dy=Math.abs(e.clientY-tracking.lastY);
+   if(dy>dx&&dy>5){tracking=null;return}
+   if(dx<3)return;
+   tracking.pending=false;
+ }
+ e.preventDefault();scrub(e)
+});
+for(const kind of ['pointerup','pointercancel','lostpointercapture'])strip.addEventListener(kind,e=>{
+ if(!tracking||tracking.id!==e.pointerId)return;
+ if(kind==='pointerup'&&tracking.pending)scrub(e);
+ tracking=null;sticky=null;describe(true)
+});
+range.addEventListener('input',()=>{if(!tracking)selectPosition(position())});
+range.addEventListener('keydown',e=>{
+ if(e.key==='PageUp'||e.key==='PageDown'){
+  e.preventDefault();stepFeature(e.key==='PageUp'?1:-1)
+ }
+});
+strip.addEventListener('wheel',e=>{
+ const dx=e.deltaX||(e.shiftKey?e.deltaY:0);
+ if(!dx||Math.abs(dx)<Math.abs(e.deltaY)&&!e.shiftKey)return;
+ e.preventDefault();
+ const speed=Math.abs(dx)/Math.max(12,e.timeStamp-wheelAt);
+ wheelAt=e.timeStamp;
+ const px=(range.clientWidth-16)/(lastID-firstID);
+ wheelTarget=Math.max(firstID,Math.min(lastID,(wheelTarget??position())+dx*(e.deltaMode?12:1)/px*.48));
+ const x=magnet(wheelTarget,speed,px);
+ if(Math.round(x)!==position())selectPosition(x);
+ clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>{sticky=wheelTarget=null;describe(true)},165)
+},{passive:false});
 move.addEventListener('click',toggle);
 reset.addEventListener('click',()=>{halt();az=0;paint();stage.focus({preventScroll:true})});
 stage.addEventListener('click',e=>{if(e.detail===0||performance.now()>=block)toggle()});
@@ -890,12 +1210,17 @@ stage.addEventListener('pointerdown',e=>{
  if(e.button||!e.isPrimary)return;
  drag={id:e.pointerId,start:e.clientX,y:e.clientY,az,live:false};stage.setPointerCapture(e.pointerId)
 });
+function turn(angle){
+ // The whole fold can turn through 360°. Keep the bond in view in close-up.
+ if(current!=='model'||isSite())return Math.max(-57,Math.min(57,angle));
+ return angle-360*Math.round(angle/360)
+}
 stage.addEventListener('pointermove',e=>{
  if(!drag||drag.id!==e.pointerId)return;
  const dx=e.clientX-drag.start,dy=e.clientY-drag.y;
  if(!drag.live&&(Math.abs(dx)<5||Math.abs(dx)<Math.abs(dy)))return;
  if(!drag.live){halt();drag.live=true}
- az=Math.max(-57,Math.min(57,drag.az+dx/stage.clientWidth*133));paint();
+ az=turn(drag.az+dx/stage.clientWidth*150);paint();
 });
 for(let key of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(key,e=>{
  if(!drag||drag.id!==e.pointerId)return;
@@ -904,7 +1229,7 @@ for(let key of ['pointerup','pointercancel','lostpointercapture'])stage.addEvent
 });
 stage.addEventListener('keydown',e=>{
  if(!['ArrowLeft','ArrowRight','Home'].includes(e.key))return;
- e.preventDefault();halt();az=e.key==='Home'?0:Math.min(57,Math.max(-57,az+(e.key==='ArrowRight'?8:-8)));paint()
+ e.preventDefault();halt();az=e.key==='Home'?0:turn(az+(e.key==='ArrowRight'?8:-8));paint()
 });
 let pending=0;
 function resized(){if(!pending)pending=requestAnimationFrame(()=>{pending=0;if(visible&&!active&&!smooth)paint()})}
@@ -912,6 +1237,6 @@ if(typeof ResizeObserver!=='undefined'){let ro=new ResizeObserver(resized);ro.ob
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(active||smooth)){halt();paint()}});
 if(reduce.addEventListener)reduce.addEventListener('change',()=>{if(reduce.matches){halt();paint()}});
 
-  return view => { if(view !== current) choose(view); };
+  return view => { if(view !== current || isSite() && view==='model') choose(view); };
  }
 })();
