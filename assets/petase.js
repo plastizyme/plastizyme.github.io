@@ -1,4 +1,4 @@
-// Plastizyme • the reference ribbon follows PDB 6EQE, chain A.
+// Plastizyme • surface, ribbon and close-up atoms follow PDB 6EQE, chain A.
 // The camera is calibrated in length. The PET surface and the sequence of
 // events are illustrations. The Challenge graph is independent sample data.
 (()=>{
@@ -29,30 +29,85 @@ function rot(m,...rest){return rest.reduce((x,y)=>[...mv(x,y.slice(0,3)),...mv(x
 const lerp=(a,b,t)=>a+(b-a)*t,blend=(a,b,t)=>a.map((k,i)=>lerp(k,b[i],t)),clamp=t=>Math.max(0,Math.min(1,t));
 function ease(a,b,t){let q=clamp((t-a)/(b-a));return q*q*q*(10+q*(6*q-15))}
 const mixRoot=(a,b,t)=>a*Math.pow(b/a,t);
+// The optional surface uses the same rigid frame and angstrom units as
+// the 6EQE ribbon. PZ02 packs each surface-net cell into ten bytes.
+// Its three crossing flags reconstruct the mesh without a triangle download.
+let envelope=null;
+function unpackSurface(bin){
+ const data=new DataView(bin);
+ if(data.getUint32(0)!==0x505a3032)throw Error('Unknown surface');
+ const n=data.getUint16(4,true),count=data.getUint32(8,true);
+ const a=data.getUint16(12,true),b=data.getUint16(14,true);
+ if(n!==21148||count!==127764||a!==280||b!==272||bin.byteLength!==32+n*10+a*8+b*4)throw Error('Incomplete surface');
+ const d=data.getFloat32(16,true),origin=[20,24,28].map(k=>data.getFloat32(k,true));
+ const cell=new Uint8Array(bin,32,n*10),mesh=new Uint8Array(n*10),xyz=new DataView(mesh.buffer);
+ const faces=new Uint16Array(count),map=new Int32Array(80*80*80),axes=[6400,80,1];
+ function length2(i,j){
+  let v=0;
+  for(let q=0;q<6;q+=2){
+   const r=xyz.getInt16(i*10+q,true)-xyz.getInt16(j*10+q,true);v+=r*r
+  }
+  return v
+ }
+ let j=0;
+ for(let i=0,k=0;i<n;i++,k+=10){
+  const key=cell[k]*6400+cell[k+1]*80+cell[k+2];
+  map[key]=i;
+  for(let q=0;q<3;q++){
+   const p=origin[q]+d*(cell[k+q]+cell[k+q+3]/127-.5);
+   xyz.setInt16(k+2*q,Math.round(720*p),true)
+  }
+  mesh[k+6]=cell[k+6];mesh[k+7]=cell[k+7];mesh[k+8]=cell[k+8];
+  const edges=cell[k+9];
+  for(let q=0;q<3;q++){
+   if(!(edges&(1<<q)))continue;
+   const u=axes[(q+1)%3],v=axes[(q+2)%3];
+   let A=i,B=map[key-u],C=map[key-u-v],D=map[key-v];
+   if(edges&(8<<q)){const t=B;B=D;D=t}
+   if(length2(A,C)>length2(B,D)){const t=A;A=B;B=C;C=D;D=t}
+   faces[j++]=A;faces[j++]=B;faces[j++]=C;faces[j++]=C;faces[j++]=D;faces[j++]=A
+  }
+ }
+ if(j!==count)throw Error('Invalid surface');
+ const pts=[],links=[];
+ let p=32+10*n;
+ for(let i=0;i<a;i++,p+=8){
+  const point=[0,2,4].map(k=>data.getInt16(p+k,true)/720);
+  pts.push({point,element:data.getInt16(p+6,true),r:length3(point)})
+ }
+ for(let i=0;i<b;i++,p+=4)links.push([data.getUint16(p,true),data.getUint16(p+2,true)]);
+ return {mesh,faces,n,pts,links}
+}
+// Idealized PET heavy-atom model. Build one trans repeat from bond
+// lengths (angstroms) and angles, then align its 3D translation to X.
+// Rotations later in the shot are about bonds, preserving their lengths.
 function buildPolymer(count=8){
  const atoms=[],links=[];
- const atom=(x,y,type=1)=>{atoms.push({x,y,type});return atoms.length-1;};
+ const ray=(r,a)=>[r*cos(a*rads),r*sin(a*rads),0];
+ const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+ const ring=1.395,cx=ring+1.484,carbonyl=ray(1.218,55.6),ester=ray(1.342,-68.5);
+ const alkoxy=ray(1.431,-6),tau=37*rads,phi=71.5*rads;
+ const bridge=plus(ray(1.518*cos(phi),-6),ray(1.518*sin(phi)*cos(tau),-96));
+ bridge[2]=1.518*sin(phi)*sin(tau);
+ const step=plus(mult(plus([cx,0,0],plus(ester,alkoxy)),2),bridge);
+ const U=unit(step),V=unit(cross([0,0,1],U)),W=cross(U,V);
+ const atom=(p,type=1)=>{atoms.push({u:dot(p,U),v:dot(p,V),w:dot(p,W),type});return atoms.length-1};
  const bond=(a,b,type=1)=>links.push([a,b,type]);
  let last=-1,acyl,leaving,carb;
- const radius=1.395,cx=2.88,ox=3.554,oy=1.168,bridge=1.439,dX=.61,dY=1.399,tilt=.069;
- const stepX=ox*2+bridge*2+dX,stepY=-2*oy-dY+2*tilt;
- const angle=-Math.atan2(stepY,stepX);
- for(let i=-count;i<count+1;i++){
-   let x=i*stepX-cx,y=i*stepY;
-   const a=atom(x-cx,y),ao=atom(x-cx-.63,y-1.045,2),z=[];
-   bond(a,ao,2);
-   if(last>=0)bond(last,a);
-   for(let j=0;j<6;j++)z.push(atom(x+radius*cos(j*PI/3),y+radius*sin(j*PI/3)));
-   for(let j=0;j<6;j++)bond(z[j],z[(j+1)%6],j%2===0?3:1);
-   const c=atom(x+cx,y),o=atom(x+cx+.63,y+1.045,2),b=atom(x+ox,y-oy,2);
-   bond(z[3],a);bond(z[0],c);bond(c,o,2);bond(c,b,i===0?4:1);
-   const d=atom(x+ox+bridge,y-oy+tilt),e=atom(x+ox+bridge+dX,y-oy+tilt-dY);
-   const f=atom(x+ox+bridge*2+dX,y-oy+2*tilt-dY,2);
-   bond(b,d);bond(d,e);bond(e,f);last=f;
-   if(i===0){acyl=c;leaving=b;carb=o;}
+ for(let i=-count;i<=count;i++){
+  const center=mult(step,i),mid=sub(center,[cx,0,0]),from=sub(mid,[cx,0,0]);
+  const a=atom(from),ao=atom(sub(from,carbonyl),2),z=[];
+  bond(a,ao,2);if(last>=0)bond(last,a);
+  for(let j=0;j<6;j++)z.push(atom(plus(mid,ray(ring,j*60))));
+  for(let j=0;j<6;j++)bond(z[j],z[(j+1)%6],j%2===0?3:1);
+  const c=atom(center),o=atom(plus(center,carbonyl),2),b=atom(plus(center,ester),2);
+  bond(z[3],a);bond(z[0],c);bond(c,o,2);bond(c,b,i===0?4:1);
+  const P=plus(center,plus(ester,alkoxy)),Q=plus(P,bridge);
+  const d=atom(P),e=atom(Q),f=atom(plus(Q,alkoxy),2);
+  bond(b,d);bond(d,e);bond(e,f);last=f;
+  if(i===0){acyl=c;leaving=b;carb=o}
  }
- for(const a of atoms){a.u=cos(angle)*a.x-sin(angle)*a.y;a.v=sin(angle)*a.x+cos(angle)*a.y}
- return {atoms,links,acyl,leaving,carb}
+ return {atoms,links,acyl,leaving,carb,repeat:length3(step)}
 }
 const pet=buildPolymer(),extended=buildPolymer(22);
 function flex(points,begin,end,i,j,angle){
@@ -64,12 +119,12 @@ function flex(points,begin,end,i,j,angle){
  }
 }
 function bends(t,pet){
- const pts=pet.atoms.map(({u,v})=>[u,v,0]);
+ const pts=pet.atoms.map(({u,v,w})=>[u,v,w]);
  for(let j=0;j<8;j++){
   const w=j%2?-1:1;
   for(let sign of [1,-1]){
     const r=pet.leaving+(sign===1?j:-1-j)*14;
-    const damp=j===0?.18:j===1?.87:1;
+    const damp=j===0?.37:j===1?.84:1;
     const spin=damp*(10*sin(.79*t+2.7*j+sign*.98)+19*w);
     const bend=damp*(8*cos(.81*t+2.76*j-sign*2.66)+12*w*sign);
     if(sign===1){
@@ -93,12 +148,12 @@ const centralChain=pet; function movement(t,aspect,setting={}){
  const apart=step(cut,8.73),free=step(wet,11.98),retreat=step(9.65,13.82);
  const th=setting.phi??166,high=setting.pitch??-29;
  const frame=rot(rz(-5*(1-approach)+exit*6),rx(high-3*(1-approach)-exit*9),ry(th-22*(1-approach)+step(9.34,14.55)*95));
- const shift=[1.3*(1-approach)-exit*.2-.32*(1-bind),1.319+8.53*(1-approach)+1.18*(1-bind)+10.99*retreat,-.41-4.3*(1-approach)-3.4*exit];
+ const shift=[1.3*(1-approach)-exit*.2-.32*(1-bind),1.319+13.85*(1-approach)+1.18*(1-bind)+14.94*retreat,-.41-4.3*(1-approach)-3.4*exit];
  if(setting.lift){shift[1]+=setting.lift;shift[0]+=setting.lift*.125;} const view=rot(rz(-1.52+zoom*2.8-exit*.38),rx(-4+zoom*7.5-4*exit),ry(-9+step(.0,9.5)*15-4.7*exit));
  const center=[.61*zoom-.71*retreat+.24*sin(t*.56),0,-5.5+zoom*5.7];
- let fov=mixRoot(63-6*approach+exit*6.5,13.6-3.9*step(4.8,7.27)+3*step(7.65,9.7),zoom)*(aspect<1.41?Math.pow(1.41/aspect,.69):1);
+ let fov=mixRoot(71.4-13.4*approach+exit*12.5,13.6-3.9*step(4.8,7.27)+3*step(7.65,9.7),zoom)*(aspect<1.41?Math.pow(1.41/aspect,.69):1);
  const dist=47+fov*1.12;
- center[1]=fov*(.266-.209*zoom)-1.7*step(9.65,11.7)+.86*exit;
+ center[1]=fov*(.300-.243*zoom)-1.7*step(9.65,11.7)+.22*exit;
  if(setting.wider)fov*=setting.wider; function project(p){
   let q=mv(view,sub(p,center)),s=dist/(dist-q[2])/fov;
   return [.5+q[0]*s/aspect,.5+q[1]*s]
@@ -112,12 +167,19 @@ const centralChain=pet; function movement(t,aspect,setting={}){
    rods.push(...a,r,...b,1,m,0,glow,fog)
  }
  const A=p=>plus(mv(frame,p),shift),arm=shape.arm.map(A);
- for(let p of shape.ends)sphere(A(p),.405,6);
- const cvr=step(2.5,4.2)*(1-step(10.8,12.1));
- sphere(arm[1],.48,6);sphere(arm[2],.445,4,.11*cvr);
- bar(arm[0],arm[1],.205,6);bar(arm[1],arm[2],.194,4);
- const tilt=setting.tilt??-155;
- const basis=rot(rz(.6-3.75*zoom+2*exit),rx(tilt+6.35*sin(t*.40)),ry(-1.1+2.75*sin(t*.58)));
+ const surface=(1-.62*step(.60,2.87))*(1-step(2.45,3.96))+step(10.55,13.92);
+ const visible=envelope?1-ease(.035,.475,surface):1;
+ const hero=t>2.95&&t<10.7;
+ if(visible>.01){
+  for(let p of shape.ends)sphere(A(p),.405*visible,6);
+  sphere(arm[0],.376*visible*step(3.64,4.58)*(1-step(10.26,11.39)),8);
+  sphere(arm[1],.46*visible,hero?7:6);
+  sphere(arm[2],.442*visible,hero?7:6);
+  bar(arm[0],arm[1],.179*visible,hero?7:6);
+  bar(arm[1],arm[2],.188*visible,hero?7:6);
+ }
+ const tilt=setting.tilt??-159;
+ const basis=rot(rz(.6-3.75*zoom+2*exit),rx(tilt+8.4*sin(t*.44)),ry(-1.1+2.75*sin(t*.58)));
  const leftTurn=rot(rz(free*1.6-exit*4.7),ry(-6*free),rx(-9*free)),rightTurn=rot(rz(5.15*apart-6.9*exit),rx(15*apart),ry(-8*exit));
  let ls=[-4.5*free-6.4*retreat,-1.83*free+.7*exit,1.32*free+1.52*exit],rs=[3.84*apart+6.5*exit,-1.25*apart-.95*exit,1.26*apart+1.9*exit];
  const chain=(t===0?(pet.initial??=bends(0,pet)):bends(t,pet)).map(p=>mv(basis,p));
@@ -127,10 +189,10 @@ const centralChain=pet; function movement(t,aspect,setting={}){
  });
  const C=pos[pet.acyl],O=pos[pet.leaving];
  let hot=step(5.18,6.42)*(1-step(7.1,7.55));
- let pFactor=1+.246*(1-zoom);
+ let pFactor=1+.36*(1-zoom);
  for(let [i,a] of pet.atoms.entries()){
    if(Math.abs(a.u)>fov*aspect*.91+9)continue;
-   sphere(pos[i],(a.type===1?.434:.466)*pFactor,a.type,(i===pet.leaving||i===pet.acyl)?.29*hot:0);
+   sphere(pos[i],(a.type===1?.445:.482)*pFactor,a.type,(i===pet.leaving||i===pet.acyl)?.29*hot:0);
  }
  for(let [i,j,k] of pet.links){
    if(Math.abs(pet.atoms[i].u)>fov*aspect*.91+10)continue;
@@ -139,13 +201,15 @@ const centralChain=pet; function movement(t,aspect,setting={}){
      if(t<cut)bar(a,b,(.185+hot*.038)*pFactor,hot>.04?4:3,hot);
    }else if(k===1)bar(a,b,.15*pFactor);
    else {
-     let n=unit(cross(d,mv(i<pet.leaving?leftTurn:rightTurn,mv(basis,[0,0,1]))));
+     const first=i-i%14+2;
+     const normal=cross(sub(pos[first+1],pos[first]),sub(pos[first+2],pos[first]));
+     let n=unit(cross(d,normal));
      let span=mult(n,(k===2?.143:.129)*pFactor);
      bar(plus(a,span),plus(b,span),.087*pFactor);bar(sub(a,span),sub(b,span),.087*pFactor);
    }
  }
  const flash=exp(-Math.pow((t-7.09)/.245,2)),flash2=exp(-Math.pow((t-9.05)/.269,2));
- if(t>=cut&&t<wet)bar(arm[2],C,.17,4,.37);
+ if(t>=cut&&t<wet)bar(arm[2],C,.17,4,.25);
  const tip=plus(C,mv(leftTurn,pivot)),water=step(7.45,wet);
  const inlet=blend([2.57,-6.65,2.52],tip,water);
  inlet[0]+=.732*sin(water*PI);
@@ -164,7 +228,7 @@ const centralChain=pet; function movement(t,aspect,setting={}){
  }
  const pin=project(t<8.15?blend(C,sub(O,rs),.5):blend(C,arm[2],.47));
  const point=[...pin,.41*hot+.72*flash+.6*flash2,0];
- return {chain:pos,time:t,view,center,frame,shift,atoms,rods,fov,dist,zoom,point,project,targets:{acyl:C,oxygen:O,pin:arm[2],water:W,helix:A([7.0194,14.4347,-22.1153]),strand:pos[pet.leaving+42]}};
+ return {chain:pos,time:t,surface,view,center,frame,shift,atoms,rods,fov,dist,zoom,point,project,targets:{acyl:C,oxygen:O,pin:arm[2],water:W,helix:A([7.0194,14.4347,-22.1153]),strand:pos[pet.leaving+42]}};
 }
 function createOptics(canvas,foldShape,data,config={}){
   const gl=canvas.getContext("webgl2",{alpha:false,antialias:false,preserveDrawingBuffer:true,depth:true,powerPreference:'low-power'});
@@ -278,7 +342,7 @@ void main(){
     float behind=max(-P.z-1.,0.);
     vec3 glint=vec3(.38,.62,1.);
     c+=glint*(.45*gls(dot(r,normalize(vec3(-.973,-.04,-.345))),41.)+.17*gls(dot(r,normalize(vec3(-.82,.24,.54))),37.))*ao;
-    float recess=mood.y*(.26+.42*smoothstep(1.,7.8,behind));
+    float recess=mood.y*(.54+.28*smoothstep(1.,7.8,behind));
     c=mix(c,vec3(.022,.117,.287),min(.87,.0062*behind+recess));
     float selected=material.z;
     vec3 field=mix(vec3(.026,.179,.414),vec3(.52,.764,.999),.075+.755*(c.r+c.g+c.b)/3.);
@@ -293,10 +357,14 @@ void main(){
     vec3 shade=vec3(.036,.094,.226);
     if(m>1.5&&m<2.5){tint=vec3(1.,.125,.125);shade=vec3(.225,.008,.023);}
     if(m>2.5&&m<3.5){tint=vec3(.64,.81,.945);shade=vec3(.013,.036,.105);}
-    if(m>3.5&&m<4.5){tint=vec3(.115,.816,1.);shade=vec3(.018,.187,.525);}
+    if(m>3.5&&m<4.5){tint=vec3(1.,.71,.08);shade=vec3(.49,.17,.016);}
     if(m>4.5&&m<5.5){tint=vec3(.95,.99,1.);shade=vec3(.074,.34,.7);}
     if(m>5.5&&m<6.5){tint=vec3(.22,.48,.88);shade=vec3(.017,.08,.26);}
-    if(m>6.5){tint=vec3(1.,.78,.23);shade=vec3(.56,.26,.02);}
+    if(m>6.5&&m<7.5){tint=vec3(1.,.77,.18);shade=vec3(.55,.23,.02);}
+    if(m>7.5){
+      tint=m<8.5?vec3(.4,.68,.98):m<9.5?vec3(.18,.65,.99):m<10.5?vec3(.95,.37,.43):vec3(.87,.71,.42);
+      shade=vec3(.03,.17,.44);
+    }
     c=mix(shade,tint,.107+pow(K,.83)*.879);
     c+=vec3(.04,.131,.28)*F+vec3(.70,.87,1.)*(.74*E+.53*strip+.39*base);
     float spec=gls(dot(r,key),53.);
@@ -304,7 +372,7 @@ void main(){
     c+=vec3(1.)*(spec*.74+sky*.136+box*.21)+vec3(.52,.8,1.)*fres*.54;
     c*=ambient;
     c=mix(c,vec3(.013,.084,.235),material.w);
-    c+=strength*vec3(.26,.53,.55);
+    c+=strength*vec3(.37,.22,.054);
   }
   // Gentle shoulder rolloff keeps the porcelain highlights out of clipping.
   c=min(c,vec3(.89))+.106*(1.-exp(-max(vec3(.0),c-.89)*8.9));
@@ -312,6 +380,33 @@ void main(){
   if(m>.5)coc=max(coc,material.w*1.09);
   col=vec4(c,clamp(coc,0.,1.));
 }`;
+  const surfaceFS=`#version 300 es
+precision highp float;
+in vec3 P,N;
+in float ambient;
+uniform vec4 cam;
+uniform float opacity;
+out vec4 col;
+void main(){
+ vec3 n=normalize(N),v=normalize(vec3(0.,0.,cam.z)-P);
+ float ao=ambient;
+ float facing=clamp(dot(n,v),0.,1.);
+ float key=clamp(.13+dot(n,normalize(vec3(-.54,.72,.56))),0.,1.);
+ float glow=pow(max(dot(n,normalize(vec3(.72,.53,-.39))),0.),2.);
+ float rim=pow(1.-facing,3.);
+ vec3 h=normalize(normalize(vec3(-.57,.83,.50))+v);
+ float soft=pow(max(dot(n,h),0.),12.);
+ float gloss=pow(max(dot(n,h),0.),45.);
+ float reflected=pow(max(dot(n,normalize(vec3(.44,-.81,.39))),0.),6.);
+ vec3 c=mix(vec3(.007,.059,.19),vec3(.22,.54,.91),(.13+.87*ao)*(.29+.76*key));
+ c+=vec3(.20,.235,.29)*key*ao+vec3(.045,.09,.22)*reflected*ao;
+ c+=vec3(.51,.83,1.)*(.53*glow+.66*rim)*ao;
+ c+=vec3(.84,.945,1.)*(.28*soft+.32*gloss)*ao;
+ c*=.71+.29*ao;
+ c=mix(c,vec3(.015,.09,.27),min(.41,.011*max(-P.z-1.,0.)));
+ col=vec4(c,opacity>=1.?0.:opacity);
+}
+`;
   const renderFS=`#version 300 es
 precision highp float;
 in vec2 uv;out vec4 c;uniform sampler2D img;
@@ -338,11 +433,11 @@ void main(){
  }
  vec2 d=(uv-flare.xy)*vec2(size.x/size.y,1.);
  float r=dot(d,d);
- color+=vec3(.23,.74,1.)*(exp(-r*380.)*.31+exp(-r*2350.)*.55)*flare.z;
+ color+=vec3(1.,.72,.22)*(exp(-r*380.)*.31+exp(-r*2350.)*.55)*flare.z;
  
  color+=(g-.5)*.003;
- float edge=smoothstep(0.,.128,min(uv.y,1.-uv.y));
- color=mix(vec3(4.,52.,119.)/255.,color,mix(1.,edge,smoothstep(.03,.31,mood.y)));
+ float edge=smoothstep(0.,.146,min(uv.y,1.-uv.y));
+ color=mix(vec3(4.,52.,119.)/255.,color,mix(1.,edge,smoothstep(0.,.017,mood.y)));
  c=vec4(color,1.);
 }`;
   function compile(v,f){
@@ -353,7 +448,7 @@ void main(){
       gl.attachShader(pr,sh);gl.deleteShader(sh)
     }
     gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));
-    const uniforms={};for(let k of ['cam','view','center','mood','shift','frame','flare','accent'])uniforms[k]=gl.getUniformLocation(pr,k);
+    const uniforms={};for(let k of ['cam','view','center','mood','shift','frame','flare','accent','opacity'])uniforms[k]=gl.getUniformLocation(pr,k);
     return [pr,uniforms];
   }
   const back=compile(triVS,bgFS), ribbon=compile(ribbonVS,shadeFS), body=compile(geomVS,shadeFS), render=compile(triVS,renderFS.replaceAll('__TAPS__',String(config.taps||12)));
@@ -379,7 +474,7 @@ void main(){
     element(idx);gl.bindVertexArray(null);
     return {obj,n:idx.length,tint};
   }
-  const fold=makeFold();
+  const fold=makeFold();let surface;
   function mesh(ball,lon,lat){
     const obj=gl.createVertexArray();gl.bindVertexArray(obj);
     let V=[],I=[];
@@ -441,13 +536,39 @@ void main(){
       gl.bufferSubData(gl.ARRAY_BUFFER,0,scene.tint);
       fold.last=scene.tint;
     }
-    gl.drawElements(gl.TRIANGLES,fold.n,gl.UNSIGNED_SHORT,0);
+    if(!envelope||scene.surface!==1)gl.drawElements(gl.TRIANGLES,fold.n,gl.UNSIGNED_SHORT,0);
+    // At molecular scale the ribbon is a context layer. The selected
+    // atoms and the chain share a fresh depth buffer in the cutaway.
+    if(scene.surface!==undefined)gl.clear(gl.DEPTH_BUFFER_BIT);
     apply(body);
     for(let [m,data] of [[spheres,atoms],[tubes,rods]]){
       if(data.length===0)continue;
       gl.bindVertexArray(m.obj);gl.bindBuffer(gl.ARRAY_BUFFER,m.inst);
       gl.bufferSubData(gl.ARRAY_BUFFER,0,new Float32Array(data));
       gl.drawElementsInstanced(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0,data.length/12);
+    }
+    if(scene.surface>0&&envelope){
+      if(!surface){
+        const obj=gl.createVertexArray();gl.bindVertexArray(obj);
+        buf(envelope.mesh);
+        attr(0,3,gl.SHORT,false,10,0);attr(1,4,gl.UNSIGNED_BYTE,true,10,6);
+        element(envelope.faces);
+        surface={obj,n:envelope.faces.length,shader:compile(ribbonVS,surfaceFS)}
+      }
+      apply(surface.shader);
+      gl.bindVertexArray(surface.obj);
+      gl.uniform1f(surface.shader[1].opacity,scene.surface);
+      if(scene.surface<1){
+        // Resolve the closest surface before blending. This keeps the far
+        // wall and overlapping lobes from printing through the glass.
+        gl.colorMask(false,false,false,false);
+        gl.drawElements(gl.TRIANGLES,surface.n,gl.UNSIGNED_SHORT,0);
+        gl.colorMask(true,true,true,true);
+        gl.depthFunc(gl.EQUAL);gl.enable(gl.BLEND);
+        gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE)
+      }
+      gl.drawElements(gl.TRIANGLES,surface.n,gl.UNSIGNED_SHORT,0);
+      gl.disable(gl.BLEND);gl.depthFunc(gl.LESS)
     }
     gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,textureFB);
     gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);
@@ -462,18 +583,25 @@ void main(){
 // Depth-buffered fallback for browsers without WebGL 2. It uses the same packed triangles.
 function createDrawing(canvas,shape,data){
   const ctx=canvas.getContext('2d',{alpha:false,willReadFrequently:true});
-  const n=shape.sides*shape.n,ps=new Float32Array(n*7),ds=new DataView(data.buffer,data.byteOffset,data.byteLength);
-  const view=new Float32Array(n*6);
+  const n=shape.sides*shape.n,foldView=new Float32Array(n*6);
+  let under;
   const ocean=new Uint32Array(new Uint8Array([4,52,119,255]).buffer)[0];
   let field,clear,depth;
-  for(let i=0;i<n;i++){
+  function decode(data,n){
+   const ps=new Float32Array(n*7),ds=new DataView(data.buffer,data.byteOffset,data.byteLength);
+   for(let i=0;i<n;i++){
     let o=i*10,j=i*7,a=data[o+6]/127.5-1,b=data[o+7]/127.5-1,c=1-Math.abs(a)-Math.abs(b);
     if(c<0){let tmp=a;a=(1-Math.abs(b))*Math.sign(a);b=(1-Math.abs(tmp))*Math.sign(b)}
     let m=Math.hypot(a,b,c);
     ps.set([ds.getInt16(o,true)/720,ds.getInt16(o+2,true)/720,ds.getInt16(o+4,true)/720,a/m,b/m,c/m,data[o+8]/255],j);
+   }
+   return ps
   }
+  const ps=decode(data,n);
   function draw(scene,w,h){
     const {view:v,frame,shift,center,dist,fov,zoom}=scene;
+    const shell=scene.surface>0?envelope:null;
+    let view=foldView;
     if(w!==canvas.width||h!==canvas.height||!field){
       canvas.width=w;canvas.height=h;depth=new Float32Array(w*h);
       field=ctx.createImageData(w,h);
@@ -483,7 +611,7 @@ function createDrawing(canvas,shape,data){
     clear.fill(ocean);
     const pixels=field.data;depth.fill(-1000);
     const m=rot(v,frame),d=mv(v,sub(shift,center)),scale=h*dist/fov;
-    for(let i=0;i<n;i+=2){
+    if(!shell||scene.surface<1)for(let i=0;i<n;i+=2){
       const j=i*7,k=i*6,x=ps[j],y=ps[j+1],z=ps[j+2];
       const Z=m[2]*x+m[5]*y+m[8]*z+d[2],f=scale/(dist-Z);
       view[k]=w*.5+f*(m[0]*x+m[3]*y+m[6]*z+d[0]);
@@ -498,6 +626,12 @@ function createDrawing(canvas,shape,data){
       view[k+3]=5+(28+189*kind)*mul+glint;
       view[k+4]=16+(127+103*kind)*mul+glint*1.15;
       view[k+5]=43+219*mul+glint*1.33;
+      if(zoom>0){
+        const fade=.72*zoom*zoom;
+        view[k+3]=lerp(view[k+3],5,fade);
+        view[k+4]=lerp(view[k+4],39,fade);
+        view[k+5]=lerp(view[k+5],94,fade)
+      }
       if(scene.tone){
         const amount=scene.tint[i*2]/255,colour=scene.tint[i*2+1]/255;
         const cc=[16+mul*62+rim*65,58+mul*101+rim*85,120+mul*119+rim*75];
@@ -528,27 +662,112 @@ function createDrawing(canvas,shape,data){
         }
       }
     }
-    for(let i=16;i<n;i+=2){
+    if(!shell||scene.surface<1)for(let i=16;i<n;i+=2){
       let a=i*6,b=a+((i%16)===14?-84:12);tri(a,b-96,b);tri(a,a-96,b-96)
+    }
+    if(shell){
+     // The blue exterior is shaded from the surface normal and the local
+     // occlusion baked into each vertex. Use a single front layer at any opacity.
+     if(!shell.source){
+      shell.source=decode(shell.mesh,shell.n);
+      shell.projected=new Float32Array(shell.n*6)
+     }
+     const out=shell.projected,pts=shell.source;
+     for(let i=0,j=0,k=0;i<shell.n;i++,j+=7,k+=6){
+      const x=pts[j],y=pts[j+1],z=pts[j+2];
+      const X=m[0]*x+m[3]*y+m[6]*z+d[0],Y=m[1]*x+m[4]*y+m[7]*z+d[1],Z=m[2]*x+m[5]*y+m[8]*z+d[2];
+      const f=scale/(dist-Z);
+      out[k]=w*.5+X*f;out[k+1]=h*.5-Y*f;out[k+2]=Z;
+      const a=pts[j+3],b=pts[j+4],c=pts[j+5],ao=pts[j+6];
+      const u=m[0]*a+m[3]*b+m[6]*c,q=m[1]*a+m[4]*b+m[7]*c,r=m[2]*a+m[5]*b+m[8]*c;
+      const key=clamp(.13-.509*u+.679*q+.528*r),glow=clamp(.738*u+.544*q-.40*r);
+      const edge=1-clamp(r-(u*X+q*Y)/(dist-Z)),rim=edge*edge*edge;
+      const dot=clamp(-.292*u+.427*q+.856*r),p=dot*dot,p4=p*p,p12=p4*p4*p4;
+      const spec=(.28*p12+.32*p12*p12*p12*p12)*ao;
+      const sky=clamp(.44*u-.81*q+.39*r),g=sky*sky;
+      const secondary=g*g*g*ao,ref=(.53*glow*glow+.66*rim)*ao;
+      const bright=(.13+.87*ao)*(.29+.76*key);
+      const l=key*ao,fog=Math.min(.41,.011*Math.max(-Z-1,0)),factor=(.71+.29*ao)*(1-fog);
+      out[k+3]=(2+54*bright+51*l+12*secondary+130*ref+215*spec)*factor+4*fog;
+      out[k+4]=(15+123*bright+60*l+23*secondary+212*ref+241*spec)*factor+23*fog;
+      out[k+5]=(48+184*bright+74*l+56*secondary+255*ref+255*spec)*factor+69*fog
+     }
+     const tris=shell.faces;
+     if(scene.surface<1){
+      if(!under||under.length!==pixels.length)under=new Uint8ClampedArray(pixels.length);
+      under.set(pixels)
+     }
+     view=out;
+     for(let i=0;i<tris.length;i+=3)tri(tris[i]*6,tris[i+1]*6,tris[i+2]*6);
+     view=foldView;
+     if(scene.surface<1){
+      const a=scene.surface,b=1-a;
+      for(let i=0;i<pixels.length;i+=4){
+       if(pixels[i+2]===under[i+2]&&pixels[i+1]===under[i+1]&&pixels[i]===under[i])continue;
+       for(let c=i;c<i+3;c++)pixels[c]=a*pixels[c]+b*under[c]
+      }
+     }
     }
     ctx.putImageData(field,0,0);
     const toScreen=q=>{let a=mv(v,sub(q,center)),f=scale/(dist-a[2]);return [w*.5+a[0]*f,h*.5-a[1]*f,f]};
-    const palette=[[],['#ffffff','#cfeafd','#3b648b'],['#ffb399','#ed3132','#671025'],['#f9ffff','#7198c3','#173963'],['#dbfeff','#12caff','#0a5aaa'],[],['#ebf9ff','#377fda','#12377d'],['#fff8cb','#ffd257','#92521c']];
-    let balls=scene.atoms,bonds=scene.rods;
-    for(let i=0;i<bonds.length;i+=12){
-      let a=toScreen(bonds.slice(i,i+3)),b=toScreen(bonds.slice(i+4,i+7));
-      let col=palette[bonds[i+8]],thick=(a[2]+b[2])*bonds[i+3],hot=bonds[i+10];
-      ctx.lineWidth=thick;ctx.strokeStyle=hot>.1?'#5eeaff':col[1];
-      ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
-      ctx.lineWidth=thick*.41;ctx.strokeStyle=col[0];ctx.stroke()
+    const palette=[[],['#fff','#e2eefb','#45678c'],['#ffb69e','#f04037','#790d1d'],['#fff','#a1c1de','#224c7a'],['#ffeea3','#ffbc39','#862f06'],[],['#ebf9ff','#377fda','#12377d'],['#fff5b9','#ffc34d','#974313'],['#b3daff','#528bce','#1d4071'],['#92e7ff','#2d91d9','#043466'],['#ffc9d9','#d97798','#532956'],['#ecd6b4','#c3aa87','#735952']];
+    const balls=scene.atoms,bonds=scene.rods;
+    function sticks(start,end,back){
+     for(let i=start;i<end;i+=12){
+      const a=toScreen(bonds.slice(i,i+3)),b=toScreen(bonds.slice(i+4,i+7)),k=bonds[i+8];
+      const col=palette[k],thick=(a[2]+b[2])*bonds[i+3],dx=b[0]-a[0],dy=b[1]-a[1];
+      const len=Math.sqrt(dx*dx+dy*dy);
+      if(len<.001||Math.max(a[0],b[0])<-thick||Math.min(a[0],b[0])>w+thick||Math.max(a[1],b[1])<-thick||Math.min(a[1],b[1])>h+thick)continue;
+      ctx.globalAlpha=back?1-bonds[i+11]:1;
+      if(thick>3){
+        const t=.5*thick/len*(dx<0?-1:1),i0=dy*t,j0=-dx*t;
+        const g=ctx.createLinearGradient(a[0]+i0,a[1]+j0,a[0]-i0,a[1]-j0);
+        g.addColorStop(0,col[1]);g.addColorStop(.28,col[0]);g.addColorStop(.52,col[1]);g.addColorStop(.92,col[2]);g.addColorStop(1,col[1]);
+        ctx.strokeStyle=g
+      }else ctx.strokeStyle=col[1];
+      ctx.lineWidth=thick;
+      ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()
+     }
     }
-    for(let i=0;i<balls.length;i+=12){
-      let [x,y,f]=toScreen(balls.slice(i,i+3)),r=balls[i+3]*f;
+    function spheres(start,end,back){
+     const order=[];
+     for(let i=start;i<end;i+=12){
+      const [x,y,f]=toScreen(balls.slice(i,i+3)),r=balls[i+3]*f;
       if(x<-r||x>w+r||y<-r||y>h+r)continue;
-      let c=palette[balls[i+8]];
-      const g=ctx.createRadialGradient(x-r*.32,y-r*.44,.006*r,x,y,r);
-      g.addColorStop(0,'#ffffff');g.addColorStop(.17,c[0]);g.addColorStop(.42,c[1]);g.addColorStop(.945,c[2]);g.addColorStop(1,c[1]);
-      ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,2*PI);ctx.fill()
+      order.push({i,x,y,f,r})
+     }
+     order.sort((a,b)=>a.f-b.f);
+     for(const {i,x,y,r} of order){
+      const c=palette[balls[i+8]];
+      ctx.globalAlpha=back?1-balls[i+11]:1;
+      const g=ctx.createRadialGradient(x-r*.31,y-r*.43,.006*r,x,y,r);
+      g.addColorStop(0,'#fff');g.addColorStop(.12,c[0]);g.addColorStop(.38,c[1]);g.addColorStop(.883,c[2]);g.addColorStop(1,c[1]);
+      ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,2*PI);ctx.fill();
+      if(r>6&&!back){
+       ctx.fillStyle='rgba(255,255,255,.68)';ctx.beginPath();ctx.ellipse(x-r*.31,y-r*.45,r*.122,r*.067,-.65,0,2*PI);ctx.fill()
+      }
+     }
+    }
+    const a=scene.detailAtoms||0,b=scene.detailRods||0;
+    if(b)sticks(0,b,true);
+    if(a)spheres(0,a,true);
+    sticks(b,bonds.length,false);spheres(a,balls.length,false);
+    ctx.globalAlpha=1;
+    if(zoom>0){
+      const edge=ctx.createLinearGradient(0,0,0,h);
+      for(const y of [0,.04,.10,.146,.854,.90,.96,1]){
+       const alpha=1-ease(0,.146,Math.min(y,1-y));
+       edge.addColorStop(y,'rgba(4,52,119,'+alpha+')')
+      }
+      ctx.save();ctx.globalAlpha=ease(0,.017,zoom);ctx.fillStyle=edge;
+      ctx.fillRect(0,0,w,h*.15);ctx.fillRect(0,h*.85,w,h*.15);ctx.restore()
+    }
+    if(scene.point[2]>.01){
+     const [u,v,power]=scene.point,x=u*w,y=(1-v)*h,r=h*.083;
+     const glow=ctx.createRadialGradient(x,y,0,x,y,r);
+     glow.addColorStop(0,'rgba(255,201,73,.7)');glow.addColorStop(1,'rgba(255,147,25,0)');
+     ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=power;
+     ctx.fillStyle=glow;ctx.fillRect(x-r,y-r,r*2,r*2);ctx.restore()
     }
   }
   return {draw}
@@ -585,7 +804,7 @@ function annotate(ctx,scene,w,h,screenPixels,opacity=1) {
     let x=w*(narrow?.183:.207),y=h*(narrow?.158:.164);
     line([[x,y],[Math.max(x+s*.99,q[0]-(q[1]-y)*.83),y],q]);mark(q);label('PETase',x-pad,y,'right');
     let b=position(targets.strand);
-    let right=narrow?.958:.929;
+    let right=narrow?.958:.943;
     let p=[b[0],b[1]-s*.37];
     let textWidth=ctx.measureText('PET chain').width;
     let y0=h*(narrow?.5:.537),end=right*w;
@@ -822,7 +1041,7 @@ function colours(site=false){
   let near,marked;
   if(site){
    const delta=Math.min(Math.abs(r-9*(160-firstID)),Math.abs(r-9*(206-firstID)),Math.abs(r-9*(237-firstID)));
-   near=1-ease(5,9,delta);marked=1;
+   near=1-ease(5,9,delta);marked=Math.abs(r-9*(160-firstID))<10?1:.09;
   }else{
    const delta=Math.abs(r-index);
    const p=positions[r],dx=p[0]-focus[0],dy=p[1]-focus[1],dz=p[2]-focus[2];
@@ -841,17 +1060,41 @@ function colours(site=false){
 
 // Side-chain artwork in the same display coordinates as the 6EQE ribbon.
 const sideChains=[[[-6.567,-2.416,6.131],[-5.438,-1.385,6.183],[-4.629,-1.302,4.897],[-4.392,-2.364,4.265],[-4.243,-0.157,4.528]],[[-6.908,-0.208,2.212],[-6.116,-1.348,1.56],[-4.735,-0.99,1.104],[-3.76,-0.463,1.933],[-2.635,-0.33,1.242],[-2.85,-0.739,0.003],[-4.153,-1.153,-0.107]]];
+// Neighbouring heavy atoms are a cutaway of the same deposited structure.
+// Keep the near wall out of the line of sight to the illustrated PET bond.
+function details(s){
+ const weight=ease(4.05,5.49,s.time)*(1-ease(9.82,11.88,s.time));
+ if(weight<.005||!envelope)return;
+ const pts=[],rods=[],atoms=[];
+ const camera=rot(s.view,s.frame);
+ for(const {point,element,r} of envelope.pts){
+  const p=plus(mv(s.frame,point),s.shift),v=mv(camera,point);
+  const near=(1-ease(7.3,11.75,r))*(1-ease(.16,3.4,v[2]));
+  const above=ease(-1.2,1.78,v[1]+.21*Math.abs(v[0]));
+  const fade=weight*near*above;
+  pts.push({p,fade});
+  if(fade<.09)continue;
+  const fog=.41+.47*(1-fade)+.10*ease(2,9,-v[2]);
+  const size=(element===2?.393:.353)*Math.sqrt(fade);
+  atoms.push(...p,size,...p,1,8+element,0,0,clamp(fog))
+ }
+ for(const [a,b] of envelope.links){
+  const A=pts[a],B=pts[b],fade=Math.min(A.fade,B.fade);
+  if(fade<.11)continue;
+  rods.push(...A.p,.122*Math.sqrt(fade),...B.p,1,8,0,0,.44+.45*(1-fade))
+ }
+ // The software painter draws the focused strand last.
+ s.detailAtoms=atoms.length;s.detailRods=rods.length;
+ s.rods.unshift(...rods);s.atoms.unshift(...atoms)
+}
 function tintArm(s,t){
- const scale=1-ease(4.12,4.95,t);
- if(scale<=0)return;
- // The first two spheres are the ribbon ends. The side chain follows.
- for(const k of [2,3])s.atoms[k*12+8]=7;
- s.rods[8]=s.rods[20]=7;
+ const scale=ease(2.91,3.47,t)*(1-ease(4.09,5.05,t));
+ if(scale<.095)return;
  sideChains.forEach((chain,i)=>{
   const pts=chain.map(p=>plus(mv(s.frame,p),s.shift));
-  for(const a of pts.slice(1))s.atoms.push(...a,.315*scale,...a,1,7,0,0,0);
+  for(const a of pts.slice(1))s.atoms.push(...a,.301*scale,...a,1,8,0,0,.17);
   const links=i?[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,2]]:[[0,1],[1,2],[2,3],[2,4]];
-  for(const [a,b] of links)s.rods.push(...pts[a],.154*scale,...pts[b],1,7,0,0,0)
+  for(const [a,b] of links)s.rods.push(...pts[a],.14*scale,...pts[b],1,8,0,0,.17)
  })
 }
 function markSite(s,w,h,d){
@@ -970,7 +1213,7 @@ function createSurface(selector,repaint){
   const W=Math.round(w*ratio),H=Math.round(h*ratio);
   try{renderer.draw(scene,W,H)}
   catch(err){if(low)throw err;backup();renderer.draw(scene,W,H)}
-  el.classList.toggle('tight',scene.zoom>.11);
+
  }
  plot.ready=ready;
  return plot
@@ -1208,7 +1451,7 @@ function drawSkin(ctx,c,opacity){
 // nearby strands from the same repeating PET drawing as the focal strand.
 const neighbourhood=(()=>{
  const rows=[],base=pet.leaving-10;
- const repeat=Math.hypot(10.596,3.597)*.1;
+ const repeat=pet.repeat*.1;
  let state=247601;
  const rand=()=>{state=Math.imul(state,1664525)+1013904223|0;return (state>>>0)/4294967296};
  const origin=pet.atoms[base].u;
@@ -1521,6 +1764,15 @@ function clearLens(){
 }
 
 const reaction=createSurface('.p-surface',show);
+// Optional detail must never delay the bottle or its controls. The reference
+// ribbon still works if the supplemental asset fails or is blocked.
+fetch('/assets/petase-surface-6eqe.bin',{priority:'low'}).then(r=>{
+ if(!r.ok)throw Error('Surface unavailable');
+ return r.arrayBuffer()
+}).then(data=>{
+ envelope=unpackSurface(data);
+ if(started&&!running)show()
+}).catch(err=>console.warn('Using the reference ribbon alone.',err));
 
 const pace=[[0,0],[1.05,2.39],[1.70,3.89],[2.37,4.02],[3.05,5.8],[3.70,6.95],[4.05,7.57],[4.65,8.87],[5.15,9.83],[6.40,14.95]];
 const total=flyTime+pace.at(-1)[0];
@@ -1549,8 +1801,9 @@ function show(force=true){
  if(t>=2.37&&t<5.52){
   Object.assign(s,colours(true));
   s.tone=ease(2.37,3.57,t)*(1-ease(4.15,5.49,t));
-  if(t>2.95&&t<4.96)tintArm(s,t);
  }
+ if(t>2.91&&t<5.05)tintArm(s,t);
+ details(s);
  reaction(s,w,h,running&&!reduce.matches);
  const [W,H,d]=fit(ink,w,h);
  annotate(draw,s,W,H,w);
