@@ -92,7 +92,7 @@ function moveTime(){
  $('#p-two').textContent=a+' & '+b;
  $('#p-prior').textContent=c;
  $('#p-control').textContent=(d===224?'':'≈')+Math.round(d);
- slider.setAttribute('aria-valuetext',when+'. New design, two trials at '+a+' and '+b+' micrometers. Earlier design, '+c+' micrometers. No enzyme, about '+Math.round(d)+' micrometers.');
+ slider.setAttribute('aria-valuetext',when+'. Variant X, two trials at '+a+' and '+b+' micrometers. Earlier design, '+c+' micrometers. No enzyme, about '+Math.round(d)+' micrometers.');
 }
 slider.addEventListener('input',moveTime);
 function pointTime(x){

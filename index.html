@@ -4,19 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Plastizyme | Enzymatic PET recycling</title>
-    <meta name="description" content="We design enzymes to break down PET plastic more efficiently. Explore how PETase works and how the material and reaction conditions affect its performance.">
+    <meta name="description" content="We design enzymes to break down PET plastic. Explore how PETase works and how the material and reaction conditions affect its performance.">
     <link rel="canonical" href="https://plastizyme.com/">
     <meta name="theme-color" content="#043477">
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="preload" href="/assets/barlow-medium.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/assets/plastizyme.css?v=fold-3">
-    <script defer src="/assets/plastizyme.js"></script>
-    <script defer src="/assets/petase.js?v=fold-3"></script>
+    <link rel="preload" href="/assets/petase-6eqe.bin" as="fetch" crossorigin>
+    <link rel="stylesheet" href="/assets/plastizyme.css?v=scale-1">
+    <script defer src="/assets/plastizyme.js?v=scale-1"></script>
+    <script defer src="/assets/petase.js?v=scale-1"></script>
     <script defer src="/assets/updates.js"></script>
     <script defer src="https://cloud.umami.is/script.js" data-website-id="4d47269d-daba-4d2b-aafe-815d96da0fb3"></script>
     <noscript>
 <style>
-#plastizyme-inside .glass,#plastizyme-inside .atlas,#plastizyme-inside .p-figure,#plastizyme-inside .p-copy,#plastizyme-inside .plate-index,#plastizyme-inside .p-sign,#plastizyme-inside #learn-more-btn{display:none!important}
+#plastizyme-inside .glass,#plastizyme-inside .p-cut,#plastizyme-inside .p-figure,#plastizyme-inside .p-copy,#plastizyme-inside .p-sign,#plastizyme-inside #learn-more-btn{display:none!important}
 #plastizyme-inside .p-panel[hidden]{display:grid!important}
 #plastizyme-inside .p-type{width:100%;padding-bottom:2rem}
 #plastizyme-inside .p-plate{min-height:0!important}
@@ -30,7 +31,7 @@
 <body id="top">
 <div id="plastizyme-inside">
 <a class="p-skip" href="#main">Skip to content</a>
-<div class="p-top is-home" data-look="bottle">
+<div class="p-top is-home">
 <header class="p-mast">
 <a class="p-logo" href="/" aria-label="Plastizyme home"><img alt="Plastizyme" width="368" height="116" src="/logo-2.png"></a>
 <nav aria-label="Plastizyme">
@@ -41,57 +42,30 @@
 <div class="p-plate" id="main" tabindex="-1">
  <div class="p-type">
   <h1 id="p-hero-title">Enzymatic<br>PET recycling</h1>
-  <p class="p-deck">We design enzymes to break&nbsp;down PET plastic more efficiently.</p>
-  <div class="p-tools" hidden>
-   <button type="button" class="motion-control cursor-interaction">Pause</button>
-   <button type="button" class="open-site cursor-interaction">Explore active site</button>
-   <span class="guide">Drag to rotate</span>
-   <button type="button" class="center-control cursor-interaction" hidden>Reset view</button>
-  </div>
-  <div class="model-tabs" role="group" aria-label="Explore PETase" hidden>
-   <button type="button" data-layer="sequence" aria-pressed="false">Sequence</button>
-   <button type="button" data-layer="fold" aria-pressed="true">3D structure</button>
-   <button type="button" data-layer="site" aria-pressed="false" aria-label="Explore active site">Active site</button>
-  </div>
-  <div class="model-note" hidden>
-   <div class="feature-row">
-    <span class="feature-name"></span>
-    <div role="group" aria-label="Published features" class="feature-controls">
-     <button type="button" class="prev-feature" aria-label="Previous annotated position"><span aria-hidden="true"></span></button>
-     <button type="button" class="next-feature" aria-label="Next annotated position"><span aria-hidden="true"></span></button>
-    </div>
-   </div>
-   <p class="feature-copy" id="feature-copy"></p>
-   <button type="button" class="watch" hidden>Watch the reaction<span aria-hidden="true"></span></button>
-   <span class="p-visually-hidden" role="status" id="feature-update"></span>
-  </div>
+  <p class="p-deck">We design enzymes to cut the long molecular chains in PET plastic.</p>
  </div>
- <canvas class="glass" role="img" aria-label="Line drawing of the threaded neck and shoulder of a PET bottle."></canvas>
- <div class="atlas cursor-interaction" data-face="bottle">
-  <span class="p-status" role="status"></span>
-  <button type="button" class="lens cursor-interaction" aria-label="Look inside the bottle and follow a PET chain"><span class="focal"></span><span class="leader"></span><span class="lens-text">Look inside</span></button>
-  <button type="button" class="specimen" aria-label="Pause the illustration" aria-describedby="gl-help">
-   <canvas class="facet" role="img" aria-label="Ribbon model of PETase interacting with a chain of PET."></canvas>
-   <canvas class="ink" aria-hidden="true"></canvas>
-  </button>
-  <span class="p-visually-hidden" aria-live="polite" id="p-place"></span>
-  <span class="p-visually-hidden" id="gl-help">Drag horizontally to rotate the protein or use the arrow keys. Press Home to restore the view.</span>
-  <label class="strip" hidden><canvas class="band" aria-hidden="true"></canvas><input class="trace" type="range" min="1" max="265" step="1" value="59" aria-label="Explore the PETase chain" aria-describedby="feature-copy"></label>
-  <div class="chain-hint" aria-hidden="true" hidden><span>PDB 6EQE</span><span>Drag along the chain</span></div>
- </div>
+ <canvas class="glass" role="img" aria-label="A line drawing of a PET bottle, from its shoulder to its threaded neck."></canvas>
+ <button type="button" class="p-cut" hidden aria-label="Look inside the bottle. Zoom from the PET surface to one enzyme cutting a chain.">
+   <span class="p-playform">
+     <canvas class="p-surface" role="img" aria-label="PETase meets a PET chain, cuts a bond at its active site and releases two shorter chains."></canvas>
+     <canvas class="p-overlay" aria-hidden="true"></canvas>
+   </span>
+   <span class="p-window">
+     <canvas class="p-skin" role="img" aria-label="Magnified illustration of the bottle surface, resolving into individual PET chains."></canvas>
+   </span>
+   <canvas class="p-scale" hidden aria-hidden="true"></canvas>
+   <span class="p-call"><span class="p-link">Look inside</span><span class="p-rule"></span><span class="p-here"></span></span>
+   <span class="p-control" hidden>Pause</span>
+ </button>
+ <span class="p-visually-hidden" role="status" aria-live="polite"></span>
 </div>
 </div>
 
 <main class="p-flow">
  <div class="p-content" data-content="research" id="p-research">
-  <div class="plate-index" role="group" aria-label="Explore Plastizyme research">
-   <button type="button" data-look="bottle" class="cursor-interaction" aria-pressed="true">PET bottle</button>
-   <button type="button" data-look="enzyme" class="cursor-interaction" aria-pressed="false">PETase</button>
-   <button type="button" data-look="model" class="cursor-interaction" aria-pressed="false">How we use AI</button>
-  </div>
   <section class="answer">
-   <h2 class="question">Enzyme performance</h2>
-   <p class="answer-copy">How quickly PETase breaks down PET depends on the structure of the plastic and the reaction conditions.</p>
+   <h2 class="question">How we design PETase</h2>
+   <p class="answer-copy">We use AI models to estimate how a change in PETase’s sequence affects its shape and stability. Performance also depends on the PET material, temperature and pH.</p>
   </section>
   <div class="p-sheet">
    <button type="button" class="p-toggle cursor-interaction" aria-expanded="false" aria-controls="p-work"><span>For recyclers</span><span class="p-sign" aria-hidden="true"></span></button>
@@ -103,11 +77,10 @@
   <div class="p-sheet">
    <button type="button" class="p-toggle cursor-interaction" aria-expanded="false" aria-controls="p-study"><span>About the science</span><span class="p-sign" aria-hidden="true"></span></button>
    <div class="p-panel" id="p-study" hidden>
-    <div><h3>PET hydrolysis</h3><p>PETase uses water to break ester bonds in polyethylene terephthalate (PET). Chemists call this reaction hydrolysis.</p><p>The ribbon shows the crystal structure of PETase from <i>Ideonella sakaiensis</i>. The animation illustrates a single cut in a model PET chain.</p><p class="p-note">Austin et al., <cite>PNAS</cite> (2018), <a href="https://www.rcsb.org/structure/6EQE">PDB 6EQE</a>.<br><a href="https://doi.org/10.1038/s41467-018-02881-1">Joo et al., <cite>Nature Communications</cite> (2018)</a>.<br><a href="https://doi.org/10.1126/science.aad6359">Yoshida et al., <cite>Science</cite> (2016)</a>.</p><p class="p-note"><a href="https://www.youtube.com/watch?v=nWfBvRm4640">Watch PHL7 break down PET</a>. This Leipzig University demonstration uses a different enzyme. Plastizyme has no affiliation with the researchers.</p></div>
+    <div><h3>PET hydrolysis</h3><p>PETase uses water to break ester bonds in polyethylene terephthalate (PET). Chemists call this reaction hydrolysis.</p><p>The ribbon shows the crystal structure of PETase from <i>Ideonella sakaiensis</i>. The scale bar follows the zoom from a bottle thread to one PET chain. The surface texture and the timing of the cut are illustrative.</p><p class="p-note">Austin et al., <cite>PNAS</cite> (2018), <a href="https://www.rcsb.org/structure/6EQE">PDB 6EQE</a>.<br><a href="https://doi.org/10.1038/s41467-018-02881-1">Joo et al., <cite>Nature Communications</cite> (2018)</a>.<br><a href="https://doi.org/10.1126/science.aad6359">Yoshida et al., <cite>Science</cite> (2016)</a>.</p><p class="p-note"><a href="https://www.youtube.com/watch?v=nWfBvRm4640">Watch PHL7 break down PET</a>. This Leipzig University demonstration uses a different enzyme. Plastizyme has no affiliation with the researchers.</p></div>
     <div><h3>How we compare enzyme designs</h3><p>We compare a proposed change with the amino acid already in place. Models such as ESM learn patterns in protein sequences. SolubleMPNN draws on soluble proteins to assess how well a sequence fits a particular shape.</p><p>ThermoMPNN estimates how a change could affect protein stability. Measuring activity on PET tells us whether the enzyme breaks down the material faster.</p>
      <p class="p-note"><a href="https://doi.org/10.1073/pnas.2016239118">Rives et al., <cite>PNAS</cite> (2021)</a>.<br><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10861915/">Dieckhaus et al., <cite>PNAS</cite> (2024)</a>.<br><a href="https://doi.org/10.1038/s43588-026-01010-z">Hou et al., <cite>Nature Computational Science</cite> (2026)</a>.</p>
     </div>
-    <p class="figure-key p-note">The ribbon follows chain A of 6EQE. White shows neighbors along the sequence or in the folded structure. Coral marks sites studied by Joo and colleagues. Gold marks the active site. The colors identify features of the structure and carry no performance scores.</p>
    </div>
   </div>
   <div class="p-sheet">
