@@ -1043,7 +1043,7 @@ const firstID=29;
 const notes=[
  {id:127,example:true},
  {id:87,name:'Tyr87',title:'PET binding',copy:'This amino acid helps hold part of the PET chain in the binding groove.'},
- {id:160,name:'Ser160',title:'Active site',copy:'PETase uses this serine to help split an ester bond in PET.',gold:true},
+ {id:160,name:'Ser160',title:'Active site',copy:'PETase uses this serine to help split an ester bond in PET.'},
  {id:203,name:'Cys203',title:'Heat stability',copy:'A sulfur bridge to Cys239 helps PETase hold its shape as it warms.'},
  {id:280,name:'Arg280',title:'Groove edge',copy:'This position sits at the far end of the groove where a long PET chain can bind.'}
 ];
@@ -1051,7 +1051,8 @@ const gold=[1,.806,.285],coral=[1,.40,.32],neutral=[1,1,1];
 const position=()=>range?firstID-1+Number(range.value):160;
 const landmark=()=>notes.find(n=>n.id===position());
 notes.sort((a,b)=>a.id-b.id);
-const markerColor=n=>n?.example?"#fff":n?(n.gold?'#ffda74':'#ff9584'):'#fff';
+// Amber follows the fictional example through the explorer, films and graph.
+const markerColor=n=>n?.example?'#ffda74':n?'#ff9584':'#fff';
 const buf=new DataView(bin.buffer);
 const seamCache=[];
 function centerline(t){
@@ -1070,7 +1071,7 @@ function colours(site=false){
  if(site&&siteMarks)return siteMarks;
  if(!site&&savedMarks?.key===key)return savedMarks;
  const n=landmark(),focus=positions[index];
- const accent=n?.example?neutral:site||n?.gold?gold:n?coral:neutral;
+ const accent=site||n?.example?gold:n?coral:neutral;
  const tint=new Uint8Array(shape.n*shape.sides*2),levels=new Float32Array(shape.n);
  for(let r=0;r<shape.n;r++){
   let near,marked;
@@ -1195,7 +1196,7 @@ function thread(s,w,h,d,f,draw){
   k.fillRect(xp-1,mid-lh-2,2,2*lh+4);
   const cy=mid+lh+5,r=active?4.65:3.15;
   k.beginPath();
-  if(n.gold)k.arc(xp,cy,r,0,PI*2);
+  if(n.example)k.arc(xp,cy,r,0,PI*2);
   else{k.moveTo(xp,cy-r);k.lineTo(xp+r,cy);k.lineTo(xp,cy+r);k.lineTo(xp-r,cy);k.closePath()}
   k.fill()
  }
@@ -1980,42 +1981,55 @@ function refresh(){if(!canvas.clientWidth)return;plate();show()}
 const guide=$('.p-guide'),gctx=guide.getContext('2d');
 const shell=$('.p-structure');
 const example=()=>{range.value=String(notes.find(n=>n.example).id-firstID+1)};
+const follow=$('.follow');
+let approach=0,introFrame=0,turn=0;
 function callout(s,W,H,d){
- const p=s.aim(centerline(s.light));
- const x=p[0]*W,y=p[1]*H;
- const font=Math.min(23,Math.max(16,guide.clientWidth*.044))*d;
+ const p=s.aim(centerline(s.light)),x=p[0]*W,y=p[1]*H;
+ const r=d*Math.max(8,Math.min(12,guide.clientWidth*.024));
  const ctx=gctx;
- ctx.save();
- ctx.lineCap='round';ctx.lineJoin='round';
- ctx.lineWidth=d;ctx.font='500 '+font+'px PZDrawing,Arial,sans-serif';
- ctx.fillStyle=ctx.strokeStyle='#fff';
+ ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=d;
  ctx.shadowBlur=3*d;ctx.shadowColor='#043477';
- const left=.012*W,ty=.235*H;
- ctx.textBaseline='middle';
- ctx.fillText('Variant X',left,ty);
- const start=left+ctx.measureText('Variant X').width+.4*font;
- ctx.save();ctx.font='500 '+Math.max(12*d,.78*font)+'px PZDrawing,Arial,sans-serif';ctx.fillStyle='#c8e1ff';ctx.fillText('One change',left,ty+font*1.15);ctx.restore();
- ctx.beginPath();ctx.moveTo(start,ty);ctx.lineTo(Math.max(start+.92*font,x-(y-ty)*.62),ty);ctx.lineTo(x,y);ctx.stroke();
- ctx.shadowBlur=0;
- ctx.beginPath();ctx.arc(x,y,.51*font,0,2*PI);ctx.fillStyle='#043477';ctx.fill();ctx.stroke();
- ctx.beginPath();ctx.arc(x,y,.205*font,0,2*PI);ctx.fillStyle='#fff';ctx.fill();
+ const ty=(follow.offsetTop+follow.offsetHeight/2)*d;
+ const start=(follow.offsetWidth+9)*d;
+ const alpha=1-ease(.015,.28,approach);
+ follow.style.opacity=alpha;
+ ctx.globalAlpha=alpha;ctx.strokeStyle='#e9f6ff';
+ ctx.beginPath();ctx.moveTo(start,ty);
+ ctx.lineTo(Math.max(start+12*d,x-(y-ty)*.44),ty);
+ ctx.lineTo(x,y);ctx.stroke();
+ ctx.globalAlpha=1;
+ const soft=ctx.createRadialGradient(x,y,r,x,y,2.2*r);
+ soft.addColorStop(0,'rgba(255,196,51,.4)');soft.addColorStop(1,'rgba(255,195,60,0)');
+ ctx.fillStyle=soft;ctx.fillRect(x-r*2.2,y-r*2.2,4.4*r,4.4*r);
+ ctx.shadowBlur=0;ctx.strokeStyle='#ffdc79';ctx.lineWidth=d*1.25;
+ ctx.beginPath();ctx.arc(x,y,r*(1+.55*approach),0,2*PI);
+ ctx.fillStyle='#083071';ctx.fill();ctx.stroke();
+ ctx.beginPath();ctx.arc(x,y,r*(.41+.4*approach),0,2*PI);ctx.fillStyle='#ffda74';ctx.fill();
  ctx.restore()
 }
 function showFold(){
  if(holder.hidden)return;
  const w=guide.clientWidth,h=guide.clientHeight;
  if(w<1||h<1)return;
- const open=!extra.hidden,aspect=w/h,ref=[0,15,0],spin=rot(ry(angle),rx(2),ry(1));
+ const open=!extra.hidden,aspect=w/h,ref=[0,15,0],spin=rot(ry(angle+turn-approach*6),rx(2),ry(1));
  const goal=rot(spin,rz(-12),rx(-23),ry(142));
- const fov=(open?65:56)*Math.max(1,(open?1.12:1.19)/aspect);
- const origin=open?[0,Math.max(6.8,27*fov/h),0]:[.048*aspect*fov,1.6,0];
+ const narrow=1-ease(285,380,w);
+ const full=(53+4*narrow)*Math.max(1,1.12/aspect);
+ const fov=open?Math.max(58,52*h/Math.max(h-55,1)):full*mixRoot(1,.39,approach);
+ const origin=open?[0,1.4+21*fov/h,0]:[(.092+.022*narrow)*aspect*full,-(.016+.046*narrow)*full,0];
  const s={view:rx(0),frame:goal,center:[0,0,0],shift:sub(origin,mv(goal,ref)),fov,dist:121,atoms:[],rods:[],point:[0,0,0,0],time:0,zoom:0,tone:open?1:0,light:(Number(range.value)-1)/264};
  if(open)Object.assign(s,colours());
+ else if(approach>0){
+  // Recenter the real ribbon on the marked point as the lens moves in.
+  const at=mv(goal,centerline(s.light));
+  const q=plus(s.shift,at);
+  s.shift[0]-=q[0]*approach;s.shift[1]-=q[1]*approach
+ }
  s.aim=p=>{
   const z=plus(mv(s.frame,p),s.shift),r=s.dist/(s.dist-z[2])/s.fov;
   return [.5+z[0]*r/aspect,.5-z[1]*r]
  };
- protein(s,w,h,false);
+ protein(s,w,h,turn!==0||approach>0);
  const [W,H,d]=fit(guide,w,h);
  if(open)thread(s,W,H,d,1,gctx);
  else callout(s,W,H,d)
@@ -2023,28 +2037,37 @@ function showFold(){
 function describe(){
  if(extra.hidden)return;
  const id=position(),n=landmark();
- const label=n?.example?'Variant X · Example change':n?n.name+' · '+n.title:(id>290?'Expression tag · ':'Position ')+id;
- const hint=n?.example?'The dot marks the example change. Drag along the strip to see other positions in the reference enzyme.':n?n.copy:id>290?'The last three positions are part of the tag in the published structure.':amount?'White shows amino acids close to this one in the folded enzyme.':'White follows the amino acids on either side along the chain.';
+ const label=n?.example?'Variant X · Example':n?n.name+' · '+n.title:(id>290?'Expression tag · ':'Position ')+id;
+ const hint=n?.example?(amount?'The amber dot marks the change. White shows nearby amino acids in 3D.':'White follows the chain on either side of the example change.'):n?n.copy:id>290?'The last three positions are part of the tag in the published structure.':amount?'White shows amino acids close to this one in the folded enzyme.':'White follows the amino acids on either side along the chain.';
  range.setAttribute('aria-valuetext',label);
  $('.p-mark').textContent=label;$('.p-mark').style.color=markerColor(n);
  $('#site-copy').textContent=hint;
  $('.p-model').setAttribute('aria-label',label+'. White highlights neighbors '+(amount?'in the folded enzyme.':'along its sequence.'))
 }
 function update(){describe();showFold()}
+const startLabel=stage.getAttribute('aria-label');
+function settle(){
+ cancelAnimationFrame(introFrame);introFrame=0;turn=0;
+}
 function setOpen(open){
+ settle();panel.dataset.mode=open?'explore':'ready';
+ stage.setAttribute('aria-label',open?'Rotate PETase. Drag horizontally or use the arrow keys. Home resets the view.':startLabel);
  extra.hidden=strip.hidden=!open;
  shell.classList.toggle('open',open);
  reveal.setAttribute('aria-expanded',String(open));
- $('.explore span').textContent=open?'Back to Variant X':'Explore the structure';
+ $('.explore span').textContent=open?'Back':'Explore the structure';
  $('.explore i').textContent=open?'−':'+';
  if(!open)$('.p-model').setAttribute('aria-label','A dot marks the example change in Variant X on a reference structure of PETase.');
  angle=0;example();update()
 }
-reveal.addEventListener('click',()=>setOpen(extra.hidden));
+reveal.addEventListener('click',e=>{
+ setOpen(extra.hidden);
+ if(!extra.hidden&&!e.detail)stage.focus({preventScroll:true})
+});
 
 root.addEventListener('keydown',event=>{
- if(event.key==='Escape'&&!extra.hidden){reveal.click();reveal.focus({preventScroll:true})}
-});
+ if(event.key==='Escape'&&!extra.hidden){event.stopImmediatePropagation();reveal.click();reveal.focus({preventScroll:true})}
+},true);
 const switches=Array.from(root.querySelectorAll('.p-switch button'));
 switches.forEach(b=>b.addEventListener('click',()=>{
  amount=b.dataset.view==='fold'?1:0;
@@ -2061,8 +2084,8 @@ function scrub(event){
  const q=firstID+clamp((event.clientX-box.left-8)/(box.width-16))*264;
  const speed=Math.abs(event.clientX-pressing.x)/Math.max(1,event.timeStamp-pressing.time);
  pressing.x=event.clientX;pressing.time=event.timeStamp;
- if(speed>.45||!held||Math.abs(held-q)*sc>10)held=null;
- if(!held&&speed<.45)held=notes.find(n=>Math.abs(n.id-q)*sc<6.7)?.id;
+ if(speed>.45||!held||Math.abs(held-q)*sc>13)held=null;
+ if(!held&&speed<.45)held=notes.find(n=>Math.abs(n.id-q)*sc<10)?.id;
  const id=Math.round(held||q);
  if(id!==position()){range.value=String(id-firstID+1);describe();queue()}
 }
@@ -2085,15 +2108,18 @@ strip.addEventListener('pointermove',e=>{
  scrub(e)
 });
 range.addEventListener('input',update);
-range.addEventListener('keydown',e=>{
- if(!['PageUp','PageDown'].includes(e.key))return;
- e.preventDefault();
- const next=e.key==='PageUp',order=next?notes:notes.slice().reverse();
+function jump(next){
+ const order=next?notes:notes.slice().reverse();
  range.value=String((order.find(n=>next?n.id>position():n.id<position())||order[0]).id-firstID+1);
  update()
+}
+for(const b of root.querySelectorAll('[data-jump]'))b.addEventListener('click',()=>jump(+b.dataset.jump===1));
+range.addEventListener('keydown',e=>{
+ if(!['PageUp','PageDown'].includes(e.key))return;
+ e.preventDefault();jump(e.key==='PageUp')
 });
 stage.addEventListener('pointerdown',e=>{
- if(!e.isPrimary||e.button)return;
+ if(extra.hidden||!e.isPrimary||e.button)return;
  turning={id:e.pointerId,u:e.clientX,v:e.clientY,angle,live:false};
  stage.setPointerCapture(e.pointerId)
 });
@@ -2116,16 +2142,26 @@ for(const k of ['pointerup','pointercancel','lostpointercapture']){
  })
 }
 stage.addEventListener('click',e=>{
+ if(extra.hidden){settle();root.dispatchEvent(new Event('pz-start'));return}
  if(e.detail&&performance.now()<block)return;
  angle=angle?0:-38;queue()
 });
 stage.addEventListener('keydown',e=>{
+ if(extra.hidden)return;
  if(!['ArrowLeft','ArrowRight','Home'].includes(e.key))return;
  e.preventDefault();angle=e.key==='Home'?0:angle+(e.key==='ArrowLeft'?-9:9);queue()
 });
 
 reveal.hidden=holder.hidden=false;holder.style.visibility=reveal.style.visibility="";
- example();showFold();observeSize(guide,showFold);
+ example();
+ root.addEventListener('pz-camera',e=>{approach=e.detail;showFold()});
+ const landed=performance.now();
+ function rest(now){
+  if(reduce.matches||document.hidden||now-landed>=1850){settle();showFold();return}
+  turn=-14*(1-ease(0,1850,now-landed));showFold();
+  introFrame=requestAnimationFrame(rest)
+ }
+ rest(landed);observeSize(guide,showFold);
  }
  }
 let loaded=false,requested=false,failed=false,loading=false;
@@ -2160,7 +2196,7 @@ async function loadModel(){
    status.textContent='The illustration could not load. Press Retry zoom to try again.'
   }else{
    reveal.hidden=holder.hidden=true;
-   status.textContent='The 3D structure is unavailable. The simulated graph is below.'
+   root.dispatchEvent(new Event('pz-model-error'));
   }
   console.warn('PETase illustration unavailable.',error)
  }finally{loading=false}
