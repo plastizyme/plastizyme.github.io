@@ -4,22 +4,20 @@
  <meta charset="UTF-8">
  <meta name="viewport" content="width=device-width, initial-scale=1.0">
  <title>High School Challenge | Plastizyme</title>
- <meta name="description" content="Explore a simulated PET film test and a student’s sample report. See what the $2,795 six-week pilot includes, from individual mentoring to a planned independent lab test.">
+ <meta name="description" content="A six-week high school research project with a PhD-level mentor, a planned independent lab test and a one-page report. See a simulated example and tuition.">
  <link rel="canonical" href="https://plastizyme.com/challenge/">
  <meta name="theme-color" content="#043477">
  <link rel="icon" type="image/png" href="/favicon.png">
  <link rel="preload" href="/assets/barlow-medium.woff2" as="font" type="font/woff2" crossorigin>
  <link rel="preload" href="/assets/petase-6eqe.bin" as="fetch" crossorigin>
  <link rel="stylesheet" href="/assets/plastizyme.css?v=research-1">
- <link rel="stylesheet" href="/assets/challenge.css?v=film-1">
+ <link rel="stylesheet" href="/assets/challenge.css?v=project-2">
  <script defer src="/assets/plastizyme.js?v=scale-1"></script>
- <script defer src="/assets/challenge.js?v=film-1"></script>
- <script defer src="/assets/petase.js?v=film-1"></script>
+ <script defer src="/assets/challenge.js?v=project-2"></script>
+ <script defer src="/assets/petase.js?v=project-2"></script>
  <noscript><style>
- #plastizyme-inside .lesson,#plastizyme-inside .final-plot,#plastizyme-inside .p-copy,#plastizyme-inside .p-sign,#plastizyme-inside .print-report{display:none!important}
- #plastizyme-inside .is-school .p-plate{display:block;padding-bottom:28px}
- @media screen{#plastizyme-inside .p-panel[hidden]{display:grid!important}}
- #plastizyme-inside .p-toggle{pointer-events:none}
+  #plastizyme-inside .lesson,#plastizyme-inside .evidence,#plastizyme-inside .p-copy,#plastizyme-inside .print-report{display:none!important}
+  #plastizyme-inside .is-school .p-plate{display:block;padding-bottom:28px}
  </style></noscript>
 </head>
 <body id="top">
@@ -29,28 +27,23 @@
 <header class="p-mast">
  <a class="p-logo" href="/" aria-label="Plastizyme home"><img alt="Plastizyme" width="368" height="116" src="/logo-2.png"></a>
  <nav aria-label="Plastizyme">
-  <a href="/">Research</a>
+  <a href="/">Technology</a>
   <a href="/challenge/" aria-current="page" aria-label="High School Challenge"><span class="p-large">High School</span> Challenge</a>
  </nav>
 </header>
 <div class="p-plate" id="main" tabindex="-1" data-mode="ready">
  <div class="p-type">
   <h1 id="p-hero-title">High School<br>Challenge</h1>
-  <p class="p-deck">
-   <span data-copy="start">Could changing one amino acid help an enzyme break down PET plastic faster?</span>
-   <span data-copy="predict">I predict Variant X will leave a thinner PET film than the earlier design.</span>
-   <span data-copy="end">I expected a thinner film. Both Variant X films were thicker than the earlier one.</span>
-   <span data-copy="time">Compare the films at the same hour. The lower the line, the thinner the film.</span>
-   <span data-copy="explore">Drag to rotate PETase. Tap a colored mark to explore the enzyme.</span>
-  </p>
+  <p class="p-deck">Work one-on-one with a scientist for six weeks. Use AI to choose an enzyme design and predict how well it will break down PET plastic.</p>
  </div>
  <div class="lesson">
+  <button class="explore" hidden type="button" aria-expanded="false" aria-controls="p-tools"><span>Back</span><i aria-hidden="true"></i></button>
   <div class="p-specimen" hidden>
    <div class="p-structure">
-    <button class="p-protein" type="button" aria-label="Follow one change in Variant X through a simulated PET film test">
+    <button class="p-protein" type="button" aria-label="Explore PETase in 3D">
      <canvas class="p-model" role="img" aria-label="A ribbon model of PETase. An amber dot marks one example change in Variant X."></canvas>
      <canvas class="p-guide" aria-hidden="true"></canvas>
-     <span class="follow">Follow one change</span>
+     <span class="follow">Explore PETase</span>
     </button>
     <label class="p-strip" hidden>
      <canvas class="p-rail" aria-hidden="true"></canvas>
@@ -65,114 +58,67 @@
     </div>
     <div class="p-detail">
      <div class="site-title"><p class="p-mark"></p>
-      <div class="landmarks"><button type="button" data-jump="-1" aria-label="Previous landmark">←</button><button type="button" data-jump="1" aria-label="Next landmark">→</button></div>
+      <div class="landmarks"><button type="button" data-jump="-1" aria-label="Previous landmark"><span aria-hidden="true"></span></button><button type="button" data-jump="1" aria-label="Next landmark"><span aria-hidden="true"></span></button></div>
      </div>
      <p id="site-copy" aria-live="polite" aria-atomic="true"></p>
     </div>
    </div>
   </div>
-  <div class="model-fallback" hidden>
-   <p>Variant X differs from an earlier PETase design by one amino acid.</p>
-   <button type="button" class="text-link">Follow one change</button>
-  </div>
-  <div class="lesson-tools">
-   <button class="explore" hidden type="button" aria-expanded="false" aria-controls="p-tools"><span>Explore the structure</span><i aria-hidden="true">+</i></button>
-   <span class="example-label">Variant X</span>
-  </div>
-  <section class="measure" hidden aria-label="Simulated PET film thickness">
-   <div class="playback">
-    <button type="button" class="transport">Pause</button>
-    <span class="simulated">Simulated data</span>
-    <button type="button" class="back">Back to PETase</button>
-   </div>
-   <div class="samples" aria-hidden="true">
-    <div class="comparison">
-     <span class="duo">Variant X</span><span>Earlier<span class="wide-only"> design</span></span><span>No enzyme</span>
-    </div>
-    <div class="films"></div>
-    <div class="values"><span></span><span></span><span></span><span></span></div>
-   </div>
-   <div class="traces">
-    <div class="axis-label"><span>Film thickness (µm)</span><span class="at-time">Start</span></div>
-    <div class="plot-box">
-     <svg class="plot" role="img" aria-label="Estimated film thickness over eight hours. Two solid gold lines show Variant X. The dashed line is the earlier design. The dotted line is the film without enzyme."></svg>
-     <input type="range" class="p-scrub" min="0" max="32" value="0" step="1" aria-label="Time in the simulated test" aria-describedby="p-help">
-     <span id="p-help" class="p-visually-hidden">Drag or tap the graph to compare the films. Use arrow keys to move in 15-minute steps.</span>
-    </div>
-   </div>
-  </section>
   <p class="p-visually-hidden" id="model-load" role="status" aria-atomic="true"></p>
  </div>
 </div>
 </div>
-
 <main class="p-flow">
- <div id="p-challenge" data-content="challenge" class="p-content">
-  <section class="mentoring" aria-labelledby="mentoring-title">
-   <h2 id="mentoring-title">Working with a scientist</h2>
-   <p>Choose a PETase design with a PhD-level mentor. Predict the outcome of a planned independent lab test and explain the evidence in a one-page report.</p>
-  </section>
-  <button id="tuition" class="p-bar p-toggle" type="button" aria-controls="p-families" aria-expanded="false">
-   <span class="p-facts"><span>6 weeks</span><span><span class="p-large">One-on-one mentoring</span><span class="p-small">1:1<span class="p-medium"> mentoring</span></span></span><span><b>$2,795</b><span class="p-large"> tuition</span></span></span>
-   <span class="p-action"><span><span class="p-large">What’s included</span><span class="p-small">Details</span></span><span aria-hidden="true" class="p-sign"></span></span>
-  </button>
-  <div class="p-panel" id="p-families" hidden>
-   <div><h2>Six weeks of individual mentoring</h2>
-    <p>Your mentor helps you frame a question, weigh computer predictions and read a graph. You choose the design, put your prediction in writing and draw your own conclusions.</p>
-   </div>
-   <div><h2>What tuition covers</h2>
-    <p>The $2,795 pilot includes mentoring, a planned independent lab test of one design and a discussion of your report.</p>
-    <p>Results may arrive after mentoring ends. The lab may find no measurable change or get no usable data. We share the lab spreadsheet with families when we have permission.</p>
-    <p><a href="#inquiry">Ask about the next start date</a></p>
-   </div>
-  </div>
-  <div class="p-sheet" id="sample">
-   <button type="button" class="p-toggle" aria-expanded="false" aria-controls="p-results"><span>Read the sample report</span><span class="p-sign" aria-hidden="true"></span></button>
-   <article id="p-results" class="p-panel" hidden aria-labelledby="report-title">
-    <header class="paper-head">
-     <div class="paper-meta"><span>Plastizyme <span aria-hidden="true">/</span> High School Challenge</span><span>Simulated data</span></div>
-     <h2 id="report-title">Does Variant X leave a thinner PET film?</h2>
-    </header>
-    <section class="hypothesis">
-     <h3>My prediction</h3>
-     <p>Variant X differs from the earlier enzyme design by one amino acid. I predicted that after eight hours, less plastic would remain in the two Variant X trials.</p>
-    </section>
+ <div id="p-challenge" class="p-content" data-content="challenge">
+  <article id="sample" aria-labelledby="sample-title">
+   <header class="paper-meta" id="sample-title"><span>Sample student report</span><span>Simulated data</span></header>
+   <div id="p-results">
+    <div class="question">
+     <h2>Would my enzyme leave a thinner film?</h2>
+     <p>An AI model predicted that changing one amino acid could help PETase hold its shape in heat. I thought the new enzyme would keep working longer and break down more plastic.</p>
+    </div>
     <figure class="evidence">
-     <figcaption>Estimated PET film thickness</figcaption>
-     <svg class="final-plot" role="img" aria-label="The two Variant X traces end above the earlier design and below the film without enzyme."></svg>
+     <figcaption>Estimated PET film thickness <span>(µm)</span></figcaption>
+     <svg class="plot" role="img" aria-label="All films started at 224 micrometers. At eight hours, 126 remained with the original enzyme, 168 and 174 with the new design, and about 224 without an enzyme."></svg>
+    </figure>
+    <div class="reading">
+     <h3>What I found</h3>
+     <p>The original left the thinnest film. Both trials went against my prediction. I still can’t tell from the film whether my enzyme held its shape better in the heat.</p>
+    </div>
+   </div>
+   <details class="notes" id="measurements">
+    <summary>Measurements and mentor feedback</summary>
+    <div class="report-extra">
+     <div>
+      <h3>My mentor asked</h3>
+      <p>“The original enzyme was tested separately. What would you need to know before you could credit the difference to one amino acid?”</p>
+      <p>I’d want to check whether the films and test conditions matched in both experiments.</p>
+     </div>
+     <div>
      <table aria-label="Simulated film thickness in micrometers">
       <thead><tr><th scope="col">Film</th><th scope="col">Start</th><th scope="col">After 8 h</th></tr></thead>
       <tbody>
-       <tr><th scope="row">Variant X, trial 1</th><td>224 µm</td><td>168 µm</td></tr>
-       <tr><th scope="row">Variant X, trial 2</th><td>224 µm</td><td>174 µm</td></tr>
-       <tr><th scope="row">Earlier design</th><td>224 µm</td><td>126 µm</td></tr>
+       <tr><th scope="row">New, trial 1</th><td>224 µm</td><td>168 µm</td></tr>
+       <tr><th scope="row">New, trial 2</th><td>224 µm</td><td>174 µm</td></tr>
+       <tr><th scope="row">Original</th><td>224 µm</td><td>126 µm</td></tr>
        <tr><th scope="row">No enzyme</th><td>224 µm</td><td>≈224 µm</td></tr>
       </tbody>
      </table>
-    </figure>
-    <section class="reading">
-     <h3>What I found after eight hours</h3>
-     <p>Both films were thinner than when they started, but they were still 42 and 48 µm thicker than the film from the earlier test. Both trials went against my prediction.</p>
-     <aside><h3>Sample mentor question</h3><p>Both trials surprised you. What else could explain the difference?</p></aside>
-     <h3>What I’d check next</h3>
-     <p>The earlier test ran separately. I’d want to know whether the films and test conditions were comparable before I attributed the difference to one amino acid.</p>
-    </section>
-    <footer class="paper-foot">
-     <p>Variant X and these measurements are fictional. In a film test, an electrical signal can be used to estimate thickness. That estimate alone cannot tell us what percentage of the plastic’s mass was converted.</p>
-     <button class="print-report text-link" type="button">Print sample report</button>
-    </footer>
-   </article>
-  </div>
-  <section id="faq" aria-labelledby="faq-title">
-   <h2 id="faq-title">Family FAQ</h2>
-   <div id="p-faq">
-    <details><summary>What does the model show?</summary><p>The ribbon shows a published PETase structure (<a href="https://www.rcsb.org/structure/6EQE">PDB 6EQE</a>). The amber dot marks the position of a fictional change in Variant X. Exploring another position leaves the simulated results unchanged.</p></details>
-    <details><summary>What does the student do?</summary><p>Students choose an enzyme design, predict how much PET film will remain and write a one-page report. A PhD-level mentor helps them judge what the evidence supports.</p></details>
-    <details><summary>How does a computer prediction help?</summary><p>A model can flag a design that may be difficult to produce. That estimate doesn’t guarantee production or tell us how well the enzyme will act on PET.</p></details>
-    <details><summary>What if the lab finds no measurable activity?</summary><p>If the test ran as intended, that’s a valid result. A student can compare it with the prediction and consider changes too small to measure.</p></details>
-    <details><summary>What if the result is inconclusive?</summary><p>The test ran, but the measurements leave too much uncertainty to draw a conclusion. The student can explain what evidence is missing.</p></details>
-    <details><summary>What if the test can’t run?</summary><p>There’s no measurement for that design. Recording a zero would imply that a test took place.</p></details>
-    <details><summary>How do we find out if the Challenge is a fit?</summary><p>Parents, guardians and teachers can <a href="#inquiry">ask about dates, eligibility, weekly hours and the timing of results</a>. An inquiry doesn’t reserve a place.</p></details>
+     <p class="small">The example design, prediction and readings are fictional. Film thickness alone can’t tell us how much of the plastic’s mass was converted.</p>
+     <button type="button" class="print-report">Print this report</button>
+     </div>
+    </div>
+   </details>
+  </article>
+  <section id="faq" aria-labelledby="program-title">
+   <div id="tuition">
+    <h2 id="program-title">Six weeks of individual research</h2>
+    <p class="fee">$2,795 tuition</p>
+   </div>
+   <div id="p-families">
+    <p>With a PhD-level mentor, you’ll compare AI predictions, choose one enzyme design for a planned independent lab test and write down your prediction before you see the results.</p>
+    <p>You’ll write a one-page report and discuss it with your mentor, including what the evidence leaves open.</p>
+    <p class="small" id="p-faq">Tuition covers mentoring, the planned test and the report discussion. Lab results may arrive after the six weeks. A test may show no measurable change or yield no usable data. We share the lab spreadsheet with families when permitted.</p>
    </div>
   </section>
  </div>
@@ -180,11 +126,11 @@
 <footer id="inquiry">
 <div class="p-footer">
  <div>
-  <h2 class="p-invite"><a href="mailto:hello@plastizyme.com?subject=Individual%20research%20pilot&amp;body=Hello%20Plastizyme%2C%0D%0A%0D%0AWhen%20is%20the%20next%20start%20date%20for%20the%20High%20School%20Challenge%3F">Ask about the next start date</a></h2>
-  <p class="p-contact-note">Parents, guardians and teachers can ask about eligibility and weekly hours. Please leave out student details. An inquiry doesn’t enroll anyone or require payment.</p>
+  <h2 class="p-invite">Ask about the next start date</h2>
+  <p class="p-contact-note">Parents, guardians and teachers can email us about dates, eligibility and weekly hours. Please leave out student details. An inquiry doesn’t enroll anyone or require payment.</p>
  </div>
  <div class="p-mail">
-  <a class="p-address" href="mailto:hello@plastizyme.com?subject=Individual%20research%20pilot&amp;body=Hello%20Plastizyme%2C%0D%0A%0D%0AWhen%20is%20the%20next%20start%20date%20for%20the%20High%20School%20Challenge%3F" dir="ltr">hello@plastizyme.com</a>
+  <a class="p-address" href="mailto:hello@plastizyme.com?subject=High%20School%20Challenge&amp;body=Hello%20Plastizyme%2C%0D%0A%0D%0ACould%20you%20send%20the%20next%20start%20date%2C%20eligibility%20guidelines%20and%20expected%20weekly%20hours%3F" dir="ltr">hello@plastizyme.com</a>
   <button type="button" class="p-copy cursor-interaction" aria-label="Copy email address">Copy</button>
  </div>
  <span class="p-visually-hidden" role="status"></span>
